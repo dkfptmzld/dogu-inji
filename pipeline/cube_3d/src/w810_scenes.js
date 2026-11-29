@@ -132,29 +132,30 @@ function s94() { FRONT(3.0); const I = iceGeom(), R = rig(5, 4, [1, 2, 3, 4, 0])
     ['도토리', '아이스크림', '배드민턴채', '체'].forEach((s, i) => { const x = W / 2 + (i % 2 ? 1 : -1) * 520, y = 360 + Math.floor(i / 2) * 260; pill(s + '?', x, y, win(t, 12 + i * 1.2, T - 0.4), { size: 50, bg: '#fff', color: '#1f2a37', border: ACC }); });
     badge('어떤 대답이든 칭찬해 주세요!', win(t, 16.4, T - 0.4)); fin(t, T); } }; }
 // 5 물고기: 옆으로 돌리기 → 빨대·꽂이 더해 물고기
-function s95() { FRONT(3.0); const I = iceGeom(), R = rig(5, 5, [1, 2, 3, 4, 0]); R.G.position.set(0, 3.0, 0);
+function s95() { FRONT(3.0); const I = iceGeom(), R = rig(6, 5, [1, 2, 3, 4, 0, 4]); R.G.position.set(0, 3.0, 0);
   const rot = p => V(p.y, -p.x, 0);                                     // 시계 방향 90° (동그라미가 오른쪽 = 몸통)
   const Jt = rot(I.a), Jb = rot(I.b), N = rot(I.top), Tt = V(-3.4, 1.5, 0), Tb = V(-3.4, -1.5, 0);
   const body = { c: rot(I.c), r: I.r };
-  const fishS = [segPts(Jb, Tt), segPts(Tt, Tb), segPts(Jt, Tb), resamp(rot0(I.loopL)), resamp(rot0(I.loopR))];
+  const fishS = [segPts(Jb, Tt), I.tri[1].map(rot), segPts(Jt, Tb), resamp(rot0(I.loopL)), resamp(rot0(I.loopR))];   // 머리와 몸통 사이 빨대(경계선)는 그대로
   function rot0(P) { return P.map(rot); }
   const iceS = [I.tri[0].map(rot), I.tri[1].map(rot), I.tri[2].map(rot), rot0(I.loopL), rot0(I.loopR)];
-  const R0 = 2.0, RD = 1.4, M0 = 5.0, MD = 3.0, T = 20; ev(R0, 'whoosh'); ev(M0, 'pop'); ev(M0 + MD, 'tok'); ev(M0 + MD + 0.4, 'tok'); ev(M0 + MD + 0.6, 'ding');
+  const R0 = 2.0, RD = 1.4, M0 = 5.0, MD = 3.0, T = 20; ev(R0, 'whoosh'); ev(M0, 'pop'); ev(M0 + MD, 'tok'); ev(M0 + MD + 0.7, 'tok'); ev(M0 + MD + 1.0, 'ding');
   return { T, frame(t) { const rr = ez(t, R0, RD), m = ez(t, M0, MD);
     R.G.rotation.z = -Math.PI / 2 * (1 - rr);                         // 처음엔 아이스크림(세운 모양) → 옆으로
     const iceUp = [I.tri[0], I.tri[1], I.tri[2], I.loopL, I.loopR];
-    R.S.forEach((s, i) => strawShow(s, t < R0 + RD ? iceS[i].map(p => p) : lerpPts(iceS[i], fishS[i], m)));
+    R.S.slice(0, 5).forEach((s, i) => strawShow(s, t < R0 + RD ? iceS[i].map(p => p) : lerpPts(iceS[i], fishS[i], m)));
+    strawShow(R.S[5], segPts(Tt, Tb), ez(t, M0 + MD - 0.1, 0.8));   // 꼬리 끝 빨대
     [[rot(I.ap), Tb], [Jb, Jb], [Jt, Jt], [N, N]].forEach(([a, b], i) => hubShow(R.H[i], a.clone().lerp(b, m)));
     hubShow(R.H[4], Tt, ez(t, M0 + MD - 0.3, 0.4));
     render3D();
     title('아이스크림을 옆으로 돌려요', win(t, 0.3, M0 - 0.1)); badge('꽂이 두 개가 하나는 위, 하나는 아래로', win(t, 3.2, M0 - 0.1));
-    title('빨대를 위아래로 꽂고 서로 엇갈리게 이어요', win(t, M0 - 0.1, M0 + MD + 0.5)); badge('무엇이 올 차례인지 어르신들과 이야기해요', win(t, M0 + 0.4, M0 + MD + 0.5));
-    title('물고기 완성!', win(t, M0 + MD + 0.5, T - 0.4)); badge('순서와 규칙을 함께 익혀요', win(t, M0 + MD + 1.0, T - 0.4)); fin(t, T); } }; }
+    title('빨대를 위아래로 꽂고 서로 엇갈리게 이어요', win(t, M0 - 0.1, M0 + MD + 0.9)); badge('무엇이 올 차례인지 어르신들과 이야기해요', win(t, M0 + 0.4, M0 + MD + 0.9));
+    title('물고기 완성!', win(t, M0 + MD + 0.9, T - 0.4)); badge('머리와 몸통 사이에 빨대 하나가 경계선처럼 있어요', win(t, M0 + MD + 1.2, T - 0.4)); fin(t, T); } }; }
 // 6 하나씩 빼기
 function fishParts() { const I = iceGeom(), rot = p => V(p.y, -p.x, 0), Jt = rot(I.a), Jb = rot(I.b), N = rot(I.top), Tt = V(-3.4, 1.5, 0), Tb = V(-3.4, -1.5, 0);
-  return { S: [segPts(Jb, Tt), segPts(Tt, Tb), segPts(Jt, Tb), I.loopL.map(rot), I.loopR.map(rot)], H: [Tb, Jb, Jt, N, Tt] }; }
-function s96() { FRONT(3.0); const F = fishParts(), R = rig(5, 5, [1, 2, 3, 4, 0]); R.G.position.set(0, 3.0, 0);
-  const order = [['H', 4], ['S', 1], ['H', 0], ['S', 0], ['S', 2], ['H', 3], ['S', 3], ['S', 4], ['H', 1], ['H', 2]], per = 1.1, S0 = 2.4, T = S0 + order.length * per + 5;
+  return { S: [segPts(Jb, Tt), I.tri[1].map(rot), segPts(Jt, Tb), I.loopL.map(rot), I.loopR.map(rot), segPts(Tt, Tb)], H: [Tb, Jb, Jt, N, Tt] }; }
+function s96() { FRONT(3.0); const F = fishParts(), R = rig(6, 5, [1, 2, 3, 4, 0, 4]); R.G.position.set(0, 3.0, 0);
+  const order = [['H', 4], ['S', 5], ['H', 0], ['S', 0], ['S', 2], ['S', 1], ['H', 3], ['S', 3], ['S', 4], ['H', 1], ['H', 2]], per = 1.1, S0 = 2.4, T = S0 + order.length * per + 5;
   order.forEach((o, i) => ev(S0 + i * per + 0.1, 'pop', i)); ev(T - 3.8, 'ding');
   return { T, frame(t) { R.S.forEach((s, i) => strawShow(s, F.S[i])); R.H.forEach((h, i) => hubShow(h, F.H[i]));
     order.forEach(([k, i], j) => { const p = ez(t, S0 + j * per, 0.7), o = k === 'S' ? R.S[i] : R.H[i]; o.position.set(0, -6 * p * p, 0); if (k === 'H') o.position.add(F.H[i]); if (k === 'S') o.position.x = (i % 2 ? 1 : -1) * 2 * p; o.visible = o.visible && p < 0.98; });
