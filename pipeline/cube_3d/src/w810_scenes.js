@@ -67,7 +67,7 @@ function rig(nS, nH, cols) { const G = new THREE.Group(); scene.add(G);
   const Hh = [...Array(nH)].map(() => { const h = makeHub(); G.add(h); return h; }); return { G, S, H: Hh }; }
 const segPts = (a, b, n = 24) => { const A = a.clone().lerp(b, 0.05), B = a.clone().lerp(b, 0.95); return [...Array(n + 1)].map((_, i) => A.clone().lerp(B, i / n)); };
 const arcPts = (c, r, a0, a1, n = 24) => [...Array(n + 1)].map((_, i) => { const a = a0 + (a1 - a0) * i / n; return V(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, 0); });
-// 1 소개: 접시의 빨대 + 상자의 꽂이
+// 1 소개: 접시의 빨대 + 상자의 꽃
 function s91() { setCam(V(0, 11.5, 6.8), V(0, 0, 0.3));
   const bowl = new THREE.Mesh(new THREE.LatheGeometry([[0.01, 0], [1.6, 0.05], [2.1, 0.6], [2.35, 1.1], [2.5, 1.15]].map(([r, y]) => new THREE.Vector2(r, y)), 64), new THREE.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.6, side: THREE.DoubleSide }));
   bowl.position.set(-2.2, 0, 0); bowl.castShadow = bowl.receiveShadow = true; scene.add(bowl);
@@ -79,9 +79,9 @@ function s91() { setCam(V(0, 11.5, 6.8), V(0, 0, 0.3));
   const T = 13; ev(0.6, 'pop'); ev(3.0, 'pop'); ev(6.3, 'whoosh'); ev(7.6, 'tok'); ev(8.0, 'ding');
   return { T, frame(t) { const p = ez(t, 6.2, 1.2); demoS.visible = t > 6.2; demoS.position.set(0, 0, -2.6 * (1 - p));
     demoH.position.copy(V(2.4, 0.5, 0.4).lerp(V(1.62, 0.6, 3.1), ez(t, 6.6, 1.0))); demoH.position.y += Math.sin(ez(t, 6.6, 1.0) * Math.PI) * 1.2; demoH.visible = t > 6.6; demoH.rotation.set(0, Math.PI / 2, 0);
-    render3D(); title('빨대처럼 길다란 블록에 노란 꽂이를 끼워요', win(t, 0.3, T - 0.4));
+    render3D(); title('빨대처럼 길다란 블록에 노란 꽃을 끼워요', win(t, 0.3, T - 0.4));
     const [x1, y1] = proj(V(-2.2, 1.2, -2.6)), [x2, y2] = proj(V(2.4, 0.4, -1.3));
-    pill('빨대 블록 25개', x1, y1, win(t, 0.8, 6.0), { size: 40, bg: '#1f2a37' }); pill('꽂이 (올록볼록 노란 고리)', x2, y2, win(t, 3.0, 6.0), { size: 40, bg: '#1f2a37' });
+    pill('빨대 블록 25개', x1, y1, win(t, 0.8, 6.0), { size: 40, bg: '#1f2a37' }); pill('꽃 (노란 연결 블록)', x2, y2, win(t, 3.0, 6.0), { size: 40, bg: '#1f2a37' }); badge("꽃처럼 올록볼록 생겨서 '꽃'이라고 불러요", win(t, 3.2, 8.3));
     pressMark(V(1.55, 0.6, 3.1), win(t, 7.5, 10.5), t, '꾹 꽂아요');
     badge('저와 함께 다양한 모양을 만들어 봐요', win(t, 8.5, T - 0.4)); fin(t, T); } }; }
 // 2 동그라미 → 핸들 팔운동 10번
@@ -95,8 +95,8 @@ function s92() { FRONT(3.0); const r = 2.0, Ls = Math.PI * r / 2, R = rig(4, 4);
     R.H.forEach((h, i) => hubShow(h, pt(-2 * Ls + (i + 1) * Ls, k), ez(t, S0 + i * SD + 1.0, 0.3)));
     R.G.rotation.z = t > A0 ? 0.5 * Math.sin((t - A0) / AC * Math.PI * 2) * (1 - clamp((t - (A0 + 10 * AC)) / 0.6)) : 0;
     R.G.position.y = 1.0; render3D();
-    title('빨대 4개를 꽂이로 길게 이어요', win(t, 0.3, B0 - 0.2));
-    title('양쪽을 잡고 둥글게 말아 꽂이에 끼워요', win(t, B0 - 0.2, A0 - 0.3)); pressMark(V(0, 1.0 + 0.9 * 2 * r * 0.98, 0).applyMatrix4(new THREE.Matrix4()), win(t, B0 + BD - 0.3, A0 - 0.3), t, '꾹!');
+    title('빨대 4개를 꽃으로 길게 이어요', win(t, 0.3, B0 - 0.2));
+    title('양쪽을 잡고 둥글게 말아 꽃에 끼워요', win(t, B0 - 0.2, A0 - 0.3)); pressMark(V(0, 1.0 + 0.9 * 2 * r * 0.98, 0).applyMatrix4(new THREE.Matrix4()), win(t, B0 + BD - 0.3, A0 - 0.3), t, '꾹!');
     title('자동차 핸들처럼 잡고 팔운동!', win(t, A0 - 0.3, A0 + 10 * AC));
     if (t > A0) { const c = Math.min(10, Math.floor((t - A0 - AC / 4) / AC) + 1); if (c > 0) counter(`${c} / 10`, win(t, A0, A0 + 10 * AC + 0.5)); }
     badge('동그라미 완성!', win(t, B0 + BD, A0 - 0.3)); badge('앞으로 나란히 → 크게 왼쪽·오른쪽 10번', win(t, A0, A0 + 10 * AC));
@@ -110,8 +110,8 @@ function s93() { FRONT(2.8); const s = 3.6, h = s * Math.sqrt(3) / 2, R = rig(3,
     const tl = A.clone().add(up).lerp(Ap, bend), tr = B.clone().add(up).lerp(Ap, bend);
     strawShow(R.S[1], segPts(A, tl), ez(t, 5.6, 1.0)); strawShow(R.S[2], segPts(B, tr), ez(t, 5.9, 1.0)); hubShow(R.H[2], tl.clone().add(V(0, 0.1 * (1 - bend), 0)), ez(t, 7.5, 0.3));
     render3D();
-    title('빨대 양쪽에 꽂이를 꽂아요', win(t, 0.3, 5.4)); title('그 위로 빨대 두 개를 꽂아요', win(t, 5.4, 7.3)); title('한쪽에만 꽂이를 꽂고', win(t, 7.3, 9.6));
-    title('이번엔 꽂이의 옆 부분에 꾹 눌러 끼워요', win(t, 9.6, 12.0)); pressMark(V(0, 0.9 + h, 0), win(t, 11.2, 13.6), t, '옆 부분에 꾹!');
+    title('빨대 양쪽에 꽃을 꽂아요', win(t, 0.3, 5.4)); title('그 위로 빨대 두 개를 꽂아요', win(t, 5.4, 7.3)); title('한쪽에만 꽃을 꽂고', win(t, 7.3, 9.6));
+    title('이번엔 꽃의 옆 부분에 꾹 눌러 끼워요', win(t, 9.6, 12.0)); pressMark(V(0, 0.9 + h, 0), win(t, 11.2, 13.6), t, '옆 부분에 꾹!');
     title('세모 완성!', win(t, 12.0, T - 0.4)); badge('동그라미는 위, 세모는 옆에 끼워요', win(t, 12.6, T - 0.4)); fin(t, T); } }; }
 // 4 세모 변신: 뒤집기 → 빨대 2개 위로 → 둥글게 → 도토리·아이스크림·배드민턴채
 function iceGeom() { const s = 3.4, h = s * Math.sqrt(3) / 2, cy = h / 3;     // 뒤집은 세모(무게중심 0) + 위 동그라미
@@ -127,11 +127,11 @@ function s94() { FRONT(3.0); const I = iceGeom(), R = rig(5, 4, [1, 2, 3, 4, 0])
     strawShow(R.S[3], lerpPts(segPts(I.a, stL), I.loopL, bend), ez(t, U0, 0.9)); strawShow(R.S[4], lerpPts(segPts(I.b, stR), I.loopR, bend), ez(t, U0 + 0.3, 0.9));
     hubShow(R.H[3], stL.clone().lerp(I.top, bend), ez(t, 7.1, 0.3));
     render3D();
-    title('세모를 뒤집으면 꽂이 두 개가 위로 와요', win(t, 0.3, U0 - 0.1)); title('빨대 두 개를 위로 꽂아요', win(t, U0 - 0.1, L0 - 0.1));
-    title('두 손으로 둥글게 모아 꽂이에 끼워요', win(t, L0 - 0.1, 11.6)); title('어떤 모양이 보이나요?', win(t, 11.6, T - 0.4));
+    title('세모를 뒤집으면 꽃 두 개가 위로 와요', win(t, 0.3, U0 - 0.1)); title('빨대 두 개를 위로 꽂아요', win(t, U0 - 0.1, L0 - 0.1));
+    title('두 손으로 둥글게 모아 꽃에 끼워요', win(t, L0 - 0.1, 11.6)); title('어떤 모양이 보이나요?', win(t, 11.6, T - 0.4));
     ['도토리', '아이스크림', '배드민턴채', '체'].forEach((s, i) => { const x = W / 2 + (i % 2 ? 1 : -1) * 520, y = 360 + Math.floor(i / 2) * 260; pill(s + '?', x, y, win(t, 12 + i * 1.2, T - 0.4), { size: 50, bg: '#fff', color: '#1f2a37', border: ACC }); });
     badge('어떤 대답이든 칭찬해 주세요!', win(t, 16.4, T - 0.4)); fin(t, T); } }; }
-// 5 물고기: 옆으로 돌리기 → 빨대·꽂이 더해 물고기
+// 5 물고기: 옆으로 돌리기 → 빨대·꽃 더해 물고기
 function s95() { FRONT(3.0); const I = iceGeom(), R = rig(6, 5, [1, 2, 3, 4, 0, 4]); R.G.position.set(0, 3.0, 0);
   const rot = p => V(p.y, -p.x, 0);                                     // 시계 방향 90° (동그라미가 오른쪽 = 몸통)
   const Jt = rot(I.a), Jb = rot(I.b), N = rot(I.top), Tt = V(-3.4, 1.5, 0), Tb = V(-3.4, -1.5, 0);
@@ -148,7 +148,7 @@ function s95() { FRONT(3.0); const I = iceGeom(), R = rig(6, 5, [1, 2, 3, 4, 0, 
     [[rot(I.ap), Tb], [Jb, Jb], [Jt, Jt], [N, N]].forEach(([a, b], i) => hubShow(R.H[i], a.clone().lerp(b, m)));
     hubShow(R.H[4], Tt, ez(t, M0 + MD - 0.3, 0.4));
     render3D();
-    title('아이스크림을 옆으로 돌려요', win(t, 0.3, M0 - 0.1)); badge('꽂이 두 개가 하나는 위, 하나는 아래로', win(t, 3.2, M0 - 0.1));
+    title('아이스크림을 옆으로 돌려요', win(t, 0.3, M0 - 0.1)); badge('꽃 두 개가 하나는 위, 하나는 아래로', win(t, 3.2, M0 - 0.1));
     title('빨대를 위아래로 꽂고 서로 엇갈리게 이어요', win(t, M0 - 0.1, M0 + MD + 0.9)); badge('무엇이 올 차례인지 어르신들과 이야기해요', win(t, M0 + 0.4, M0 + MD + 0.9));
     title('물고기 완성!', win(t, M0 + MD + 0.9, T - 0.4)); badge('머리와 몸통 사이에 빨대 하나가 경계선처럼 있어요', win(t, M0 + MD + 1.2, T - 0.4)); fin(t, T); } }; }
 // 6 하나씩 빼기
@@ -171,27 +171,39 @@ function s97() { FRONT(2.9); const s = 3.4, R = rig(4, 4, [0, 1, 3, 4]); R.G.pos
     strawShow(R.S[1], segPts(A, D), ez(t, 4.6, 0.9)); strawShow(R.S[2], segPts(B, C), ez(t, 4.9, 0.9)); hubShow(R.H[2], C, ez(t, 7.0, 0.3)); hubShow(R.H[3], D, ez(t, 7.3, 0.3));
     strawShow(R.S[3], segPts(D, C), ez(t, 10.0, 1.0)); R.G.rotation.z = t > 14 ? 0.12 * Math.sin((t - 14) * 1.6) : 0;
     render3D();
-    title('빨대 양쪽에 꽂이를 꽂아요', win(t, 0.3, 4.4)); title('위로 빨대 두 개를 꽂아요', win(t, 4.4, 6.8)); title('양쪽에 똑같이 꽂이를 두 개 끼워요', win(t, 6.8, 9.0));
+    title('빨대 양쪽에 꽃을 꽂아요', win(t, 0.3, 4.4)); title('위로 빨대 두 개를 꽂아요', win(t, 4.4, 6.8)); title('양쪽에 똑같이 꽃을 두 개 끼워요', win(t, 6.8, 9.0));
     title('여기에 무엇이 오면 좋을까요?', win(t, 9.0, 11.6)); pressMark(V(0, 1.2 + s, 0), win(t, 9.0, 10.4), t, '?');
     title('네모난 액자 완성!', win(t, 11.6, T - 0.4)); badge('액자 자세로 찰칵! 사진도 찍어요', win(t, 14.4, T - 0.4));
     const fl = clamp(1 - Math.abs(t - 15.2) / 0.25); if (fl > 0) { g.save(); g.globalAlpha = fl * 0.8; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.restore(); } fin(t, T); } }; }
 // 8 하트 → 하트 머리띠
-function s98() { FRONT(3.0); const s = 3.4, R = rig(4, 4, [0, 1, 3, 4]); R.G.position.set(0, 3.0, 0); const d = s / Math.SQRT2;
+function lobePts(P, Q, sgn, len) {   // P→Q를 빨대 두 개 길이(len)로 바깥쪽으로 둥글게 잇는 호
+  const ch = P.distanceTo(Q); let lo = 0.01, hi = Math.PI - 0.01; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; (Math.sin(m) / m > ch / len ? lo = m : hi = m); }
+  const h2 = lo, r = len / (2 * h2), mid = P.clone().lerp(Q, 0.5), d = Q.clone().sub(P).normalize(), n = V(-d.y, d.x, 0).multiplyScalar(sgn);
+  const c = mid.clone().add(n.clone().multiplyScalar(-r * Math.cos(h2))), aP = Math.atan2(P.y - c.y, P.x - c.x);
+  const dir = Math.sign((n.x * -(P.y - c.y) + n.y * (P.x - c.x))) || 1;
+  return [...Array(49)].map((_, i) => { const a = aP + dir * 2 * h2 * i / 48; return V(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, 0); }); }
+function s98() { FRONT(3.0); const s = 3.4, d = s / Math.SQRT2, R = rig(8, 6, [1, 3, 4, 0, 2, 4, 3, 0]); R.G.position.set(0, 2.0, 0); R.G.scale.setScalar(0.75);
   const B = V(0, -d, 0), L = V(-d, 0, 0), Tp = V(0, d, 0), Rr = V(d, 0, 0);
-  const Hb = V(0, -2.6, 0), Hl = V(-2.2, 0.6, 0), Hm = V(0, 0.9, 0), Hr = V(2.2, 0.6, 0), cl = Hl.clone().lerp(Hm, 0.5), cr = Hr.clone().lerp(Hm, 0.5), rr = cl.distanceTo(Hl);
-  const dia = [segPts(B, L), resamp(segPts(L, Tp)), resamp(segPts(Tp, Rr)), segPts(Rr, B)], heart = [segPts(Hb, Hl), arcPts(cl, rr, Math.PI + 0.1, 0.06), arcPts(cr, rr, Math.PI - 0.06, -0.1), segPts(Hr, Hb)];
-  const sqS = [segPts(V(-s / 2, -s / 2, 0), V(s / 2, -s / 2, 0)), segPts(V(-s / 2, -s / 2, 0), V(-s / 2, s / 2, 0)), segPts(V(-s / 2, s / 2, 0), V(s / 2, s / 2, 0)), segPts(V(s / 2, -s / 2, 0), V(s / 2, s / 2, 0))];
-  const R0 = 2.0, RD = 1.5, M0 = 6.0, MD = 3.0, D0 = 15.5, T = 25; ev(R0, 'whoosh'); ev(M0, 'whoosh'); ev(M0 + MD, 'tok'); ev(M0 + MD + 0.3, 'ding'); ev(D0, 'pop'); ev(D0 + 1.5, 'pop');
+  const lobeL = lobePts(L, Tp, 1, 2 * s), lobeR = lobePts(Rr, Tp, -1, 2 * s);   // 왼쪽·오른쪽 둥근 부분
+  const Pl = lobeL[24], Pr = lobeR[24];
+  const dia = [segPts(B, L), segPts(Rr, B), segPts(L, Tp), segPts(Tp, Rr)];
+  const upS = [segPts(L, L.clone().add(V(0, s, 0))), segPts(Tp, Tp.clone().add(V(-0.6 * s, 0.8 * s, 0))), segPts(Tp, Tp.clone().add(V(0.6 * s, 0.8 * s, 0))), segPts(Rr, Rr.clone().add(V(0, s, 0)))];
+  const half = (P, first) => resamp(first ? P.slice(0, 25) : P.slice(24).reverse());
+  const upE = [half(lobeL, true), half(lobeL, false), half(lobeR, false), half(lobeR, true)];
+  const tipL = L.clone().add(V(0, s, 0)), tipR = Rr.clone().add(V(0, s, 0));
+  const R0 = 2.0, RD = 1.5, U0 = 4.4, UD = 0.55, Hh = 7.0, M0 = 8.4, MD = 3.0, D0 = 17.5, T = 27;
+  ev(R0, 'whoosh'); [0, 1, 2, 3].forEach(i => ev(U0 + i * UD + 0.7, 'tok', i)); ev(Hh + 0.2, 'pop'); ev(Hh + 0.6, 'pop'); ev(M0, 'whoosh'); ev(M0 + MD, 'tok'); ev(M0 + MD + 0.3, 'ding'); ev(D0, 'pop'); ev(D0 + 1.5, 'pop');
   return { T, frame(t) { const r = ez(t, R0, RD), m = ez(t, M0, MD), dp = ez(t, D0, 1.4);
-    R.G.rotation.z = Math.PI / 4 * (r - 1);                           // 네모(기울기 0) → 마름모
-    const st = t < R0 + RD ? [sqS[0], sqS[1], sqS[2], sqS[3]].map(P => P.map(p => p.clone().applyAxisAngle(V(0, 0, 1), Math.PI / 4))) : dia.map((P, i) => lerpPts(resamp(P), resamp(heart[i]), m));
-    const drop = i => (i === 0 || i === 3) ? V(0, -7 * dp * dp, 0) : V(0, 1.2 * dp, 0);
-    R.S.forEach((sm, i) => strawShow(sm, st[i].map(p => p.clone().add(drop(i)))));
-    const hp = [[B, Hb], [L, Hl], [Tp, Hm], [Rr, Hr]].map(([a, b]) => a.clone().lerp(b, m));
-    R.H.forEach((h, i) => hubShow(h, hp[i].clone().add(drop(i === 0 ? 0 : 1)).add(i === 0 ? V(0, 0, 0) : V(0, 0, 0))));
+    R.G.rotation.z = Math.PI / 4 * (r - 1);                           // 네모 → 옆으로 살짝 돌려 마름모
+    const drop = i => i === 'down' ? V(0, -9 * dp * dp, 0) : V(0, 0.4 * dp, 0);
+    dia.forEach((P, i) => strawShow(R.S[i], P.map(p => p.clone().add(drop(i < 2 ? 'down' : 'up')))));
+    upS.forEach((P, i) => strawShow(R.S[4 + i], (m > 0 ? lerpPts(resamp(P), upE[i], m) : resamp(P)).map(p => p.clone().add(drop('up'))), m > 0 ? 1 : ez(t, U0 + i * UD, 0.8)));
+    [B, L, Tp, Rr].forEach((p, i) => hubShow(R.H[i], p.clone().add(drop(i === 0 ? 'down' : 'up'))));
+    hubShow(R.H[4], tipL.clone().lerp(Pl, m).add(drop('up')), ez(t, Hh, 0.3)); hubShow(R.H[5], tipR.clone().lerp(Pr, m).add(drop('up')), ez(t, Hh + 0.4, 0.3));
     render3D();
-    title('네모를 비스듬히 잡으면 다이아몬드!', win(t, 0.3, M0 - 0.1)); badge('꽂이 네 개 중 위쪽을 하늘로', win(t, 3.6, M0 - 0.1));
-    title('위쪽 빨대를 둥글게 모아 꽂이에 끼워요', win(t, M0 - 0.1, M0 + MD + 0.4)); title('예쁜 하트 완성!', win(t, M0 + MD + 0.4, D0 - 0.2)); badge('얼굴에 대고 하트 사진 찰칵!', win(t, M0 + MD + 1.2, D0 - 0.2));
+    title('네모를 옆으로 살짝 돌려 마름모를 만들어요', win(t, 0.3, U0 - 0.1));
+    title('빨대 네 개를 하늘로 향하게 위로 꽂아요', win(t, U0 - 0.1, M0 - 0.1)); badge('양쪽 끝 빨대에 꽃 2개를 꽂아요', win(t, Hh - 0.2, M0 - 0.1));
+    title('동그라미 만들듯이 손으로 둥글게 모아 꽂아요', win(t, M0 - 0.1, M0 + MD + 0.4)); title('예쁜 하트 완성!', win(t, M0 + MD + 0.4, D0 - 0.2)); badge('얼굴에 대고 하트 사진 찰칵!', win(t, M0 + MD + 1.2, D0 - 0.2));
     title('아래를 떼어 머리에 쓰면 하트 머리띠!', win(t, D0 - 0.2, T - 0.4)); badge('"무슨 띠예요?" "머리띠!" 함께 웃어요', win(t, D0 + 1.5, T - 0.4)); fin(t, T); } }; }
 // 9 정리: 25개 세며 주머니
 function s99() { setCam(V(0, 11.5, 7.0), V(0, 0, 0.3)); let sd = 11; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
@@ -203,7 +215,7 @@ function s99() { setCam(V(0, 11.5, 7.0), V(0, 0, 0.3)); let sd = 11; const rnd =
       const tgt = MOUTH.clone().sub(c); m.position.copy(tgt.multiplyScalar(p)); m.position.y += Math.sin(p * Math.PI) * 1.2; m.visible = p < 0.97; });
     render3D(); title('빨대 블록 25개를 세며 주머니에 담아요', win(t, 0.3, T - 3.9));
     const n = straws.filter((m, i) => t >= S0 + i * per + 0.4).length; if (t > S0) counter(`${n} / 25`, win(t, S0, T - 0.5));
-    const [x, y] = proj(V(-5.4, 0.4, -2.9)); pill('꽂이·접시는 선생님이 거둬요', x + 60, y - 30, win(t, 1.0, T - 0.5), { size: 32, bg: '#1f2a37' });
+    const [x, y] = proj(V(-5.4, 0.4, -2.9)); pill('꽃·접시는 선생님이 거둬요', x + 60, y - 30, win(t, 1.0, T - 0.5), { size: 32, bg: '#1f2a37' });
     badge('정리 끝! 잘하셨어요', win(t, T - 3.8, T - 0.5)); fin(t, T); } }; }
 
 // ═════════ 9-2 매듭풀기 ═════════
