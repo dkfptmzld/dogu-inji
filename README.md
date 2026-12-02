@@ -1,4 +1,44 @@
-# 도구인지 활동 (이루리 실버 스포츠)
+# dogu-inji — offline teaching kit for senior cognitive activities
+
+**License:** MIT
+
+dogu-inji is a free, offline-first teaching kit for **tool-based cognitive activities** (도구인지 활동). These are structured exercises with simple props, such as cubes and rubber bands, that help older adults keep memory, attention and hand–eye coordination active.
+
+Senior centers and community halls often have no reliable internet. So the whole kit is **one HTML file plus a folder of videos** that instructors copy to a USB stick and open in any browser.
+
+## What's inside
+
+| Path | What it is |
+|---|---|
+| `deliverable/도구인지활동.html` | The slide-style tutorial: each activity with goals, steps and tips for instructors |
+| `deliverable/videos/` | Short demonstration videos for each activity, including 3D renders |
+| `pipeline/` | Scripts that build the kit: 3D cube animations (three.js + Playwright) and a single-file mobile version (`python pipeline/build_mobile.py`) |
+
+## Use it in a class
+
+1. Download this repository (Code → Download ZIP).
+2. Copy the `deliverable/` folder to a USB stick.
+3. On any computer, open `deliverable/도구인지활동.html` in a browser. No internet needed.
+
+## Roadmap
+
+- More activity sets: sports, recreation and cognitive modules
+- Large-type and narration modes for older learners
+- English documentation so other instructors can translate and adapt the kit
+
+## Related
+
+- [iruri](https://github.com/dkfptmzld/iruri): the operations platform these instructors use for class logs and settlement.
+
+## License
+
+Code and original teaching materials are released under the [MIT License](LICENSE). Third-party materials kept for reference, such as files in `originals/`, keep their own rights.
+
+---
+
+## 한국어 안내
+
+### 도구인지 활동 (이루리 실버 스포츠)
 
 어르신 도구인지 수업용 오프라인 튜토리얼. USB에 담아 인터넷 없이 브라우저로 여는 HTML 한 장 + 영상 폴더.
 
