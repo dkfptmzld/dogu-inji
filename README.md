@@ -6,6 +6,17 @@ dogu-inji is a free, offline-first teaching kit for **tool-based cognitive activ
 
 Senior centers and community halls often have no reliable internet. So the whole kit is **one HTML file plus a folder of videos** that instructors copy to a USB stick and open in any browser.
 
+## Screenshots
+
+<img src="docs/screenshots/menu.png" alt="Weekly program menu: 52 programs, each with its own lesson" width="760">
+
+<p>
+  <img src="docs/screenshots/lesson-title.png" alt="Lesson title slide with the props to prepare" width="375">
+  <img src="docs/screenshots/lesson-3d.png" alt="3D demonstration of the color-cube activity" width="375">
+</p>
+
+*The weekly menu (52 programs, 11 with demo videos so far), a lesson's opening slide listing the props, and a 3D demonstration of the "color cube" activity. Large type is used so it can be shown on a TV in a senior center.*
+
 ## What's inside
 
 | Path | What it is |
