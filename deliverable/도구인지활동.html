@@ -277,7 +277,7 @@ const WEEKS = [
   ["틀린 그림 찾기", "눈송이 블록"],
   ["스네이크 블록", "산가지"],
   ["스트로우 블록", "매듭풀기"],
-  ["숨은 낱말 찾기", "고리블록"],
+  ["거울 반사", "고리블록"],
   ["구슬 꿰기", "엽전 따먹기"],
   ["의자 쌓기", "색깔대칭 폼폼이"],
   ["기하문양블록", "뒤집어라 엎어라"],
@@ -440,6 +440,26 @@ const DETAILS = {
       { label: "위에서부터 빼기", text: "가장 위에 있는 끈부터 하나씩 차곡차곡 빼요", sound: true },
       { label: "얼키설키 끼우기", text: "이번엔 끈을 서로 엇갈리게 얼키설키 끼워요", sound: true },
       { label: "빼서 정리하기", text: "위에 있는 끈부터 빼서 가지런히 놓고 봉투에 10개를 담아요", sound: true }
+    ]
+  },
+  "10-1": {   // 거울 반사: 3D 영상 5장(효과음) + 완성 그림 10장. 장면 121~125 → videos/10-1/1~5.mp4, 그림 full1~10.jpg
+    items: ["거울", "그림 카드 10장", "복주머니"],
+    steps: [
+      { label: "활동 소개", text: "거울과 반쪽 그림 도안으로 하나의 완성된 그림을 만들어요", sound: true },
+      { label: "준비물", text: "거울과 복주머니 속 그림 카드 10장을 앞에 펼쳐 볼 수 있게 정리해요", sound: true },
+      { label: "거울 놓기", text: "거울 양쪽 끝 하얀 손잡이를 잡아 내 왼쪽 자리에 놓아요", sound: true },
+      { label: "거울에 비추기", text: "완성된 그림을 보고, 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 똑같은 모양을 만들어요", sound: true },
+      { label: "하트", img: "videos/10-1/full1.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "별", img: "videos/10-1/full2.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "꽃", img: "videos/10-1/full3.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "태양", img: "videos/10-1/full4.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "십자가", img: "videos/10-1/full5.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "나무", img: "videos/10-1/full6.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "동그라미", img: "videos/10-1/full7.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "세모", img: "videos/10-1/full8.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "네모", img: "videos/10-1/full9.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "톱니바퀴", img: "videos/10-1/full10.jpg", text: "가지고 있는 반쪽 그림 중 올바른 모양을 찾아 거울에 대고 비춰 봐요", sound: true },
+      { label: "정리하기", text: "그림 카드가 10장 맞는지 세고, 보여 드리는 그림을 한 장씩 찾아 주머니에 담아요", sound: true, clip: "videos/10-1/5.mp4" }
     ]
   },
   "10-2": {   // 고리블록: 3D 영상 7장(효과음). 장면 111~117 → videos/10-2/1~7.mp4
