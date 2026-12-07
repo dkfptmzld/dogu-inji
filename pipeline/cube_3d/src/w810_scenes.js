@@ -183,6 +183,13 @@ function lobePts(P, Q, sgn, len) {   // P→Q를 빨대 두 개 길이(len)로 �
   const dir = Math.sign((n.x * -(P.y - c.y) + n.y * (P.x - c.x))) || 1;
   return [...Array(49)].map((_, i) => { const a = aP + dir * 2 * h2 * i / 48; return V(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, 0); }); }
 function s98() { FRONT(3.0); const s = 3.4, d = s / Math.SQRT2, R = rig(8, 6, [1, 3, 4, 0, 2, 4, 3, 0]); R.G.position.set(0, 2.0, 0); R.G.scale.setScalar(0.75);
+  // 머리띠 = 아래를 떼지 않고 가운데(마름모 칸)에 얼굴을 넣어요 (2026-12-07 사용자)
+  const face = new THREE.Group(); R.G.add(face); face.position.set(0, -0.15, -0.5);
+  const fc = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), mat('#f6c9a0', 0.9)); face.add(fc);
+  const hair = new THREE.Mesh(new THREE.CircleGeometry(1.3, 48, 0, Math.PI), mat('#3b2a20', 0.9)); hair.position.set(0, 0.25, -0.02); face.add(hair);
+  [-0.42, 0.42].forEach(x => { const e = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), mat('#222', 0.6)); e.position.set(x, 0.05, 0.02); face.add(e);
+    const c = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), mat('#f39a9a', 0.9)); c.position.set(x * 1.45, -0.3, 0.01); face.add(c); });
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 8, 24, Math.PI), mat('#b5523b', 0.6)); smile.rotation.z = Math.PI; smile.position.set(0, -0.25, 0.02); face.add(smile);
   const B = V(0, -d, 0), L = V(-d, 0, 0), Tp = V(0, d, 0), Rr = V(d, 0, 0);
   const lobeL = lobePts(L, Tp, 1, 2 * s), lobeR = lobePts(Rr, Tp, -1, 2 * s);   // 왼쪽·오른쪽 둥근 부분
   const Pl = lobeL[24], Pr = lobeR[24];
@@ -196,7 +203,7 @@ function s98() { FRONT(3.0); const s = 3.4, d = s / Math.SQRT2, R = rig(8, 6, [1
   ev(R0, 'whoosh'); [0, 1, 2, 3].forEach(i => ev(U0 + i * UD + 0.7, 'tok', i)); ev(Hh + 0.2, 'pop'); ev(Hh + 0.6, 'pop'); ev(M0, 'whoosh'); ev(M0 + MD, 'tok'); ev(M0 + MD + 0.3, 'ding'); ev(D0, 'pop'); ev(D0 + 1.5, 'pop');
   return { T, frame(t) { const r = ez(t, R0, RD), m = ez(t, M0, MD), dp = ez(t, D0, 1.4);
     R.G.rotation.z = Math.PI / 4 * (r - 1);                           // 네모 → 옆으로 살짝 돌려 마름모
-    const drop = i => i === 'down' ? V(0, -9 * dp * dp, 0) : V(0, 0.4 * dp, 0);
+    const drop = () => V(0, 0, 0); face.scale.setScalar(Math.max(0.001, dp)); face.visible = dp > 0.01;
     dia.forEach((P, i) => strawShow(R.S[i], P.map(p => p.clone().add(drop(i < 2 ? 'down' : 'up')))));
     upS.forEach((P, i) => strawShow(R.S[4 + i], (m > 0 ? lerpPts(resamp(P), upE[i], m) : resamp(P)).map(p => p.clone().add(drop('up'))), m > 0 ? 1 : ez(t, U0 + i * UD, 0.8)));
     [B, L, Tp, Rr].forEach((p, i) => hubShow(R.H[i], p.clone().add(drop(i === 0 ? 'down' : 'up'))));
@@ -205,7 +212,7 @@ function s98() { FRONT(3.0); const s = 3.4, d = s / Math.SQRT2, R = rig(8, 6, [1
     title('네모를 옆으로 살짝 돌려 마름모를 만들어요', win(t, 0.3, U0 - 0.1));
     title('빨대 네 개를 하늘로 향하게 위로 꽂아요', win(t, U0 - 0.1, M0 - 0.1)); badge('양쪽 끝 빨대에 꽃 2개를 꽂아요', win(t, Hh - 0.2, M0 - 0.1));
     title('동그라미 만들듯이 손으로 둥글게 모아 꽂아요', win(t, M0 - 0.1, M0 + MD + 0.4)); title('예쁜 하트 완성!', win(t, M0 + MD + 0.4, D0 - 0.2)); badge('얼굴에 대고 하트 사진 찰칵!', win(t, M0 + MD + 1.2, D0 - 0.2));
-    title('아래를 떼어 머리에 쓰면 하트 머리띠!', win(t, D0 - 0.2, T - 0.4)); badge('"무슨 띠예요?" "머리띠!" 함께 웃어요', win(t, D0 + 1.5, T - 0.4)); fin(t, T); } }; }
+    title('가운데에 얼굴을 쏙 넣으면 하트 머리띠!', win(t, D0 - 0.2, T - 0.4)); badge('"무슨 띠예요?" "머리띠!" 함께 웃어요', win(t, D0 + 1.5, T - 0.4)); fin(t, T); } }; }
 // 9 정리: 25개 세며 주머니
 function s99() { setCam(V(0, 11.5, 7.0), V(0, 0, 0.3)); let sd = 11; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
   const straws = [...Array(25)].map((_, i) => { const c = V(-1.4 + (rnd() - 0.5) * 4, 0.1 + i * 0.01, (rnd() - 0.5) * 4), a = rnd() * Math.PI; const m = makeStraw(i, segPts(c.clone().add(V(Math.cos(a) * 1.6, 0, Math.sin(a) * 1.6)), c.clone().add(V(-Math.cos(a) * 1.6, 0, -Math.sin(a) * 1.6)))); return m; });
