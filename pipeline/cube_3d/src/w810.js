@@ -586,10 +586,11 @@ function s115() { setCam(V(0, 6.4, 2.8), V(0, 0, 0.4)); const n = 9, ls = [...Ar
     title('손목에 걸어 보아요', win(t, E, E + 3.2)); title('손목에 맞게 더 끼우거나 빼요', win(t, E + 3.2, T - 0.4)); badge('사람마다 손목 굵기가 달라요', win(t, E + 3.6, T - 0.4)); fin(t, T); } }; }
 // 6 도안: 하트·사람·자동차
 function heartCurve() { const hp2 = []; for (let i = 0; i <= 48; i++) { const t = i / 48 * Math.PI * 2; hp2.push(V(16 * Math.sin(t) ** 3, 0, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))).multiplyScalar(0.17).add(V(0, 0, 0.5))); } return [new THREE.CatmullRomCurve3(hp2, true)]; }
-function personCurves() { return [circleCurve(V(0, 0, -2.3), 0.85), polyline([V(0, 0, -1.4), V(0, 0, 1.0)]), polyline([V(-2.1, 0, -0.5), V(0, 0, -0.8), V(2.1, 0, -0.5)]), polyline([V(-1.3, 0, 3.0), V(0, 0, 1.0), V(1.3, 0, 3.0)])]; }
+function personCurves() { const P = (a, b) => { const c = polyline([a, b]); c.toEnd = true; return c; }; // 머리·몸통·팔다리를 따로 이어서 좌우가 같게, 화면 안에 다 들어오게 (2026-12-07)
+  return [circleCurve(V(0, 0, -1.5), 0.7), P(V(0, 0, -0.8), V(0, 0, 0.52)), P(V(0, 0, -0.5), V(-1.96, 0, -0.25)), P(V(0, 0, -0.5), V(1.96, 0, -0.25)), P(V(0, 0, 0.52), V(-1.0, 0, 2.23)), P(V(0, 0, 0.52), V(1.0, 0, 2.23))]; }
 function carCurves() { return [polyline([V(-3.3, 0, 1.0), V(-3.3, 0, -0.1), V(-1.7, 0, -0.3), V(-0.9, 0, -1.5), V(1.2, 0, -1.5), V(2.0, 0, -0.3), V(3.3, 0, -0.1), V(3.3, 0, 1.0), V(-3.3, 0, 1.0)]), circleCurve(V(-1.8, 0, 1.6), 0.75), circleCurve(V(1.8, 0, 1.6), 0.75)]; }
 function s116() { RCAM(); const designs = [['하트', heartCurve()], ['사람', personCurves()], ['자동차', carCurves()]];
-  const sets = designs.map(([, cs]) => cs.flatMap((c, ci) => { const closed = c.closed, n = Math.max(3, Math.round(c.getLength() / LINK_SP)); return chainPoses(c, n, closed).map((p, i) => ({ p, m: makeLink(i + ci * 2) })); }));
+  const sets = designs.map(([, cs]) => cs.flatMap((c, ci) => { const closed = c.closed, n = c.toEnd ? Math.floor(c.getLength() / LINK_SP + 0.05) + 1 : Math.max(3, Math.round(c.getLength() / LINK_SP)); return chainPoses(c, n, closed).map((p, i) => ({ p, m: makeLink(i + ci * 2) })); }));
   const DD = 9.0, S0 = 1.6, T = S0 + 3 * DD + 1.5;
   sets.forEach((L, d) => { ev(S0 + d * DD, 'pop', d); ev(S0 + d * DD + 4.6, 'ding'); });
   return { T, frame(t) { sets.forEach((L, d) => { const t0 = S0 + d * DD, per = 3.6 / L.length; L.forEach(({ m, p }, i) => { const q = ez(t, t0 + i * per, 0.25); setLink(m, p); m.position.y += 1.5 * (1 - q); m.visible = t > t0 + i * per && t < t0 + DD - 0.3; }); });
