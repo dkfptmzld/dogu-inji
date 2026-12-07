@@ -461,10 +461,11 @@ function s98() { FRONT(3.0); const s = 3.4, d = s / Math.SQRT2, R = rig(8, 6, [1
   const lobeL = lobePts(L, Tp, 1, 2 * s), lobeR = lobePts(Rr, Tp, -1, 2 * s);   // 왼쪽·오른쪽 둥근 부분
   const Pl = lobeL[24], Pr = lobeR[24];
   const dia = [segPts(B, L), segPts(Rr, B), segPts(L, Tp), segPts(Tp, Rr)];
-  const upS = [segPts(L, L.clone().add(V(0, s, 0))), segPts(Tp, Tp.clone().add(V(-0.6 * s, 0.8 * s, 0))), segPts(Tp, Tp.clone().add(V(0.6 * s, 0.8 * s, 0))), segPts(Rr, Rr.clone().add(V(0, s, 0)))];
+  const UL = V(-0.6 * s, 0.8 * s, 0), UR = V(0.6 * s, 0.8 * s, 0);   // 양 옆(노랑·빨강)도 대각선 위로 (2026-12-07)
+  const upS = [segPts(L, L.clone().add(UL)), segPts(Tp, Tp.clone().add(UL)), segPts(Tp, Tp.clone().add(UR)), segPts(Rr, Rr.clone().add(UR))];
   const half = (P, first) => resamp(first ? P.slice(0, 25) : P.slice(24).reverse());
   const upE = [half(lobeL, true), half(lobeL, false), half(lobeR, false), half(lobeR, true)];
-  const tipL = L.clone().add(V(0, s, 0)), tipR = Rr.clone().add(V(0, s, 0));
+  const tipL = L.clone().add(UL), tipR = Rr.clone().add(UR);
   const R0 = 2.0, RD = 1.5, U0 = 4.4, UD = 0.55, Hh = 7.0, M0 = 8.4, MD = 3.0, D0 = 17.5, T = 27;
   ev(R0, 'whoosh'); [0, 1, 2, 3].forEach(i => ev(U0 + i * UD + 0.7, 'tok', i)); ev(Hh + 0.2, 'pop'); ev(Hh + 0.6, 'pop'); ev(M0, 'whoosh'); ev(M0 + MD, 'tok'); ev(M0 + MD + 0.3, 'ding'); ev(D0, 'pop'); ev(D0 + 1.5, 'pop');
   return { T, frame(t) { const r = ez(t, R0, RD), m = ez(t, M0, MD), dp = ez(t, D0, 1.4);
