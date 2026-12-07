@@ -459,11 +459,19 @@ function lobePts(P, Q, sgn, len) {   // P→Q를 빨대 두 개 길이(len)로 �
 function s98() { FRONT(3.0); const s = 3.4, d = s / Math.SQRT2, R = rig(8, 6, [1, 3, 4, 0, 2, 4, 3, 0]); R.G.position.set(0, 2.0, 0); R.G.scale.setScalar(0.75);
   // 머리띠 = 아래를 떼지 않고 가운데(마름모 칸)에 얼굴을 넣어요 (2026-12-07 사용자)
   const face = new THREE.Group(); R.G.add(face); face.position.set(0, -0.15, -0.5);
-  const fc = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), mat('#f6c9a0', 0.9)); face.add(fc);
-  const hair = new THREE.Mesh(new THREE.CircleGeometry(1.3, 48, 0, Math.PI), mat('#3b2a20', 0.9)); hair.position.set(0, 0.25, -0.02); face.add(hair);
-  [-0.42, 0.42].forEach(x => { const e = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), mat('#222', 0.6)); e.position.set(x, 0.05, 0.02); face.add(e);
-    const c = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), mat('#f39a9a', 0.9)); c.position.set(x * 1.45, -0.3, 0.01); face.add(c); });
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 8, 24, Math.PI), mat('#b5523b', 0.6)); smile.rotation.z = Math.PI; smile.position.set(0, -0.25, 0.02); face.add(smile);
+  // 동그라미는 조명 없이 밝은 색 그대로 보이게
+  // 어르신 얼굴(하얀 피부·귀엽게): 하얀 파마머리, 동그란 안경, 눈가·이마 주름, 웃는 입 (2026-12-07)
+  const M = (g, c, x, y, z) => { const m = new THREE.Mesh(g, g.type === 'CircleGeometry' ? new THREE.MeshBasicMaterial({ color: c }) : mat(c, 0.9)); m.position.set(x, y, z); face.add(m); return m; };
+  [[-1.0, 0.55], [-0.62, 0.95], [-0.2, 1.12], [0.2, 1.12], [0.62, 0.95], [1.0, 0.55], [-1.18, 0.12], [1.18, 0.12]].forEach(([x, y]) => M(new THREE.CircleGeometry(0.38, 28), '#dcdcdc', x, y, -0.03));
+  M(new THREE.CircleGeometry(1.24, 48), '#f0c2a8', 0, -0.05, -0.01); M(new THREE.CircleGeometry(1.2, 48), '#ffe6d6', 0, -0.05, 0);
+  [-0.55, -0.15, 0.25, 0.6].forEach((x, k) => M(new THREE.CircleGeometry(0.3, 24), '#f0f0f0', x, 0.98 - (k % 2) * 0.06, 0.01));
+  [-0.43, 0.43].forEach(x => { M(new THREE.CircleGeometry(0.1, 20), '#2a2a2a', x, 0.08, 0.03); M(new THREE.CircleGeometry(0.035, 12), '#ffffff', x + 0.035, 0.12, 0.04);
+    const g = M(new THREE.TorusGeometry(0.28, 0.045, 8, 32), '#7a5a3a', x, 0.08, 0.05);
+    const w = M(new THREE.TorusGeometry(0.16, 0.022, 6, 16, Math.PI * 0.6), '#e0b8a0', x + Math.sign(x) * 0.42, 0.12, 0.02); w.rotation.z = x < 0 ? Math.PI * 0.7 : -Math.PI * 0.3;
+    M(new THREE.CircleGeometry(0.22, 24), '#ffadb5', x * 1.5, -0.3, 0.01); });
+  const br = M(new THREE.BoxGeometry(0.3, 0.04, 0.02), '#7a5a3a', 0, 0.1, 0.05);
+  [0.52, 0.62].forEach(y => { const f = M(new THREE.TorusGeometry(0.4, 0.02, 6, 24, Math.PI * 0.5), '#e0b8a0', 0, y - 0.2, 0.02); f.rotation.z = Math.PI * 0.25; });
+  const smile = M(new THREE.TorusGeometry(0.3, 0.055, 8, 24, Math.PI), '#d0605a', 0, -0.34, 0.02); smile.rotation.z = Math.PI;
   const B = V(0, -d, 0), L = V(-d, 0, 0), Tp = V(0, d, 0), Rr = V(d, 0, 0);
   const lobeL = lobePts(L, Tp, 1, 2 * s), lobeR = lobePts(Rr, Tp, -1, 2 * s);   // 왼쪽·오른쪽 둥근 부분
   const Pl = lobeL[24], Pr = lobeR[24];
