@@ -72,14 +72,14 @@ function s132() { setCam(V(0, 14, 7.2), V(0, 0, 0.6));
   const S = [['orange', 0.075, V(-6.4, 0.08, -2.6), V(1.6, 0.08, -2.6)], ['black', 0.075, V(-6.4, 0.08, -0.9), V(1.6, 0.08, -0.9)], ['green', 0.04, V(-6.4, 0.05, 0.8), V(-1.6, 0.05, 0.8)]]
     .map(([c, r, a, b], i) => { const m = makeString(c, r); m.userData.pts = strLine(a, b, 26, 0.1, i); return m; });
   const box = makeBox(4.6, 2.6); SEED = 5; const blocks = [...Array(35)].map((_, i) => { const b = makeBlock(i); b.position.copy(inBox(box, i)); b.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); return b; });
-  const S0 = 1.2, SD = 2.6, B0 = S0 + 3 * SD + 0.6, T = B0 + 8; S.forEach((_, i) => { ev(S0 + i * SD, 'whoosh'); ev(S0 + i * SD + 0.9, 'count', i * 5 + 1); }); ev(B0, 'pop'); ev(B0 + 1.6, 'ding');
-  return { T, frame(t) { S.forEach((m, i) => { const p = ez(t, S0 + i * SD, 0.9), pts = m.userData.pts, n = Math.max(2, Math.round(pts.length * p)); m.visible = p > 0.01; if (m.visible) setString(m, pts.slice(0, n)); else m.userData.knot.visible = false; });
-    const bp = easeOut(clamp((t - B0) / 0.6)); box.scale.setScalar(Math.max(0.001, bp)); box.visible = bp > 0.01; blocks.forEach(b => { b.visible = bp > 0.6; });
+  // 준비물은 한꺼번에 나타남(2026-12-08 사용자 요청: 하나씩 말고 한 번에)
+  const A0 = 1.0, L0 = A0 + 1.0, H1 = 4.6, H2 = 8.6, T = 13; ev(A0, 'whoosh'); ev(A0 + 0.1, 'pop'); ev(L0, 'ding');
+  return { T, frame(t) { const p = ez(t, A0, 0.9); S.forEach(m => { const pts = m.userData.pts, n = Math.max(2, Math.round(pts.length * p)); m.visible = p > 0.01; if (m.visible) setString(m, pts.slice(0, n)); else m.userData.knot.visible = false; });
+    const bp = easeOut(clamp((t - A0) / 0.6)); box.scale.setScalar(Math.max(0.001, bp)); box.visible = bp > 0.01; blocks.forEach(b => { b.visible = bp > 0.6; });
     render3D();
-    [['두껍고 긴 끈', V(-2.4, 0.2, -2.6)], ['두껍고 긴 끈', V(-2.4, 0.2, -0.9)], ['얇고 짧은 끈', V(-4.0, 0.2, 0.8)]].forEach(([s, v], i) => labelAt(v, s, win(t, S0 + i * SD + 0.8, T - 0.4), { dy: -48, size: 36, bg: i < 2 ? ACC : '#2e7d4f' }));
-    labelAt(V(4.6, BOX_H + 0.6, 1.2), '구슬 블록을 담을 상자', win(t, B0 + 0.4, T - 0.4), { dy: -40, size: 38 });
-    const n = S.filter((_, i) => t >= S0 + i * SD + 0.9).length; if (t > S0) counter(`끈 ${n}개`, win(t, S0, B0));
-    title('준비물은 두껍고 긴 끈 2개', win(t, 0.3, S0 + 2 * SD)); title('얇고 짧은 끈 1개, 모두 3개의 끈이 있어요', win(t, S0 + 2 * SD, B0)); title('구슬 블록을 담을 상자가 있어요', win(t, B0, T - 0.4));
+    [['두껍고 긴 끈', V(-2.4, 0.2, -2.6)], ['두껍고 긴 끈', V(-2.4, 0.2, -0.9)], ['얇고 짧은 끈', V(-4.0, 0.2, 0.8)]].forEach(([s, v], i) => labelAt(v, s, win(t, L0, T - 0.4), { dy: -48, size: 36, bg: i < 2 ? ACC : '#2e7d4f' }));
+    labelAt(V(4.6, BOX_H + 0.6, 1.2), '구슬 블록을 담을 상자', win(t, L0, T - 0.4), { dy: -40, size: 38 });
+    title('준비물은 두껍고 긴 끈 2개', win(t, 0.3, H1)); title('얇고 짧은 끈 1개, 모두 3개의 끈이 있어요', win(t, H1, H2)); title('구슬 블록을 담을 상자가 있어요', win(t, H2, T - 0.4));
     fin(t, T); } }; }
 // 3 활동: 블록을 상자에 쏟기 → 두껍고 긴 끈 준비 → 선생님 말씀 듣고 규칙에 맞는 블록을 찾아 끼우기
 function s133() { setCam(V(0, 14, 7.6), V(0, 0, 0.6));
@@ -181,13 +181,14 @@ function s141() { setCam(V(0, 13.5, 4.2), V(0, 0, 0.2));
 // 2 준비물: 한 사람당 엽전 8개 · 짝꿍 두 분이 주사위 1개와 스티커 1장
 function s142() { setCam(V(0, 12.5, 4.6), V(0, 0, 0.3));
   const coins = [...Array(8)].map(() => makeCoin()), die = makeDie(), sheet = makeSheet();
-  const C0 = 1.2, CD = 0.6, D0 = C0 + 8 * CD + 1.6, T = D0 + 8; coins.forEach((_, i) => ev(C0 + i * CD, 'count', i + 1)); ev(D0, 'pop'); ev(D0 + 1.0, 'pop'); ev(D0 + 2.2, 'ding');
-  return { T, frame(t) { coins.forEach((c, i) => { const p = ez(t, C0 + i * CD, 0.4); c.visible = p > 0.01; c.position.set(-1.6 + (i % 4) * 1.05, 0.04 + 1.5 * (1 - p), 1.4 + Math.floor(i / 4) * 1.0 - 0.5); c.rotation.y = i * 0.6; });
-    const dp = easeOut(clamp((t - D0) / 0.4)), sp = easeOut(clamp((t - D0 - 1.0) / 0.4)); die.visible = dp > 0.01; die.scale.setScalar(Math.max(0.001, dp)); die.position.set(2.2, 0.31, -1.6); die.quaternion.copy(dieQuat(1, 0.3));
-    sheet.visible = sp > 0.01; sheet.scale.setScalar(Math.max(0.001, sp)); sheet.position.set(-1.2, 0.01, -1.8);
-    render3D(); const n = coins.filter((_, i) => t >= C0 + i * CD).length; if (t > C0) counter(`엽전 ${n}개`, win(t, C0, T - 0.4), W - 280);
-    labelAt(V(2.2, 0.8, -1.6), '주사위 1개', win(t, D0 + 0.2, T - 0.4), { dy: -44, bg: '#2fa84f' }); labelAt(V(-1.2, 0.2, -2.6), '스티커 1장', win(t, D0 + 1.2, T - 0.4), { dy: -36, bg: '#c2185b' });
-    title('준비물은 한 사람당 엽전 8개와', win(t, 0.3, D0)); title('짝꿍 두 분이서 주사위 하나, 그리고 스티커 한 장', win(t, D0, T - 0.4)); fin(t, T); } }; }
+  // 준비물은 한꺼번에 나타남(2026-12-08 사용자 요청)
+  const A0 = 1.0, H1 = 5.0, T = 11; ev(A0, 'pop'); ev(A0 + 0.5, 'ding');
+  return { T, frame(t) { const p = ez(t, A0, 0.5); coins.forEach((c, i) => { c.visible = p > 0.01; c.position.set(-1.6 + (i % 4) * 1.05, 0.04 + 1.5 * (1 - p), 1.4 + Math.floor(i / 4) * 1.0 - 0.5); c.rotation.y = i * 0.6; });
+    const dp = easeOut(clamp((t - A0) / 0.4)); die.visible = dp > 0.01; die.scale.setScalar(Math.max(0.001, dp)); die.position.set(2.2, 0.31, -1.6); die.quaternion.copy(dieQuat(1, 0.3));
+    sheet.visible = dp > 0.01; sheet.scale.setScalar(Math.max(0.001, dp)); sheet.position.set(-1.2, 0.01, -1.8);
+    render3D(); labelAt(V(0, 0.2, 2.4), '엽전 8개', win(t, A0 + 0.5, T - 0.4), { dy: 40, size: 38 });
+    labelAt(V(2.2, 0.8, -1.6), '주사위 1개', win(t, A0 + 0.5, T - 0.4), { dy: -44, bg: '#2fa84f' }); labelAt(V(-1.2, 0.2, -2.6), '스티커 1장', win(t, A0 + 0.5, T - 0.4), { dy: -36, bg: '#c2185b' });
+    title('준비물은 한 사람당 엽전 8개와', win(t, 0.3, H1)); title('짝꿍 두 분이서 주사위 하나, 그리고 스티커 한 장', win(t, H1, T - 0.4)); fin(t, T); } }; }
 // 3 활동: 가위바위보 → 이긴 사람 먼저 굴리기 → 숫자만큼 가져오기 → 한쪽 엽전이 모두 없어지면 끝 → 승리 그림 → 스티커
 const ROUNDS = [[0, 3], [1, 2], [0, 4], [1, 1], [0, 4]];   // [굴리는 쪽, 숫자] → 나 16개, 짝꿍 0개
 function faceAndHand(t, a, stick) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(31,42,55,.55)'; g.fillRect(0, 0, W, H);
