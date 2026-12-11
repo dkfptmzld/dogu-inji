@@ -528,7 +528,9 @@ function s144() { setCam(V(0, 12.5, 4.6), V(0, 0, 0.3));
 
 // 미리보기 한 장(대표 장면들)
 const SCENES = { 131: s131, 132: s132, 133: s133, 134: s134, 141: s141, 142: s142, 143: s143, 144: s144 };
-const S = SCENES[SCN]();
-window.TOTAL = S.T; window.EVENTS = EVENTS;
-window.frame = t => { g.clearRect(0, 0, W, H); S.frame(t); return out.toDataURL('image/png').split(',')[1]; };
+// 빠르게 재생(2026-12-11 사용자 요청: 영상은 빨리 지나가고 강사가 마지막 화면을 보며 다시 설명). 장면 → 배속
+const SPEED = { 142: 1.6, 143: 1.6, 144: 1.6 };
+const S = SCENES[SCN](), K = SPEED[SCN] || 1; EVENTS.forEach(e => { e.t = +(e.t / K).toFixed(3); });
+window.TOTAL = S.T / K; window.EVENTS = EVENTS;
+window.frame = t => { g.clearRect(0, 0, W, H); S.frame(t * K); return out.toDataURL('image/png').split(',')[1]; };
 document.fonts.load(`900 60px ${FONT}`).then(() => { document.title = 'done'; });
