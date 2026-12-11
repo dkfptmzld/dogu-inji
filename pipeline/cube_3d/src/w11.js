@@ -347,13 +347,17 @@ function s132() { setCam(V(0, 14, 7.2), V(0, 0, 0.6));
     .map(([c, r, a, b], i) => { const m = makeString(c, r); m.userData.pts = strLine(a, b, 26, 0.1, i); return m; });
   const box = makeBox(4.6, 2.6); SEED = 5; const blocks = [...Array(35)].map((_, i) => { const b = makeBlock(i); b.position.copy(inBox(box, i)); b.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); return b; });
   // 준비물은 한꺼번에 나타남(2026-12-08 사용자 요청: 하나씩 말고 한 번에)
-  const A0 = 1.0, L0 = A0 + 1.0, H1 = 4.6, H2 = 8.6, T = 13; ev(A0, 'whoosh'); ev(A0 + 0.1, 'pop'); ev(L0, 'ding');
+  const A0 = 1.0, L0 = A0 + 1.0, H1 = 4.6, H2 = 8.6, W0 = 12.6, W1 = 16.2, T = 20.5; ev(A0, 'whoosh'); ev(A0 + 0.1, 'pop'); ev(L0, 'ding'); [0, 0.35, 0.7].forEach(d => ev(W0 + 0.3 + d, 'tok')); ev(W1, 'pop');
   return { T, frame(t) { const p = ez(t, A0, 0.9); S.forEach(m => { const pts = m.userData.pts, n = Math.max(2, Math.round(pts.length * p)); m.visible = p > 0.01; if (m.visible) setString(m, pts.slice(0, n)); else m.userData.knot.visible = false; });
     const bp = easeOut(clamp((t - A0) / 0.6)); box.scale.setScalar(Math.max(0.001, bp)); box.visible = bp > 0.01; blocks.forEach(b => { b.visible = bp > 0.6; });
     render3D();
     [['두껍고 긴 끈', V(-2.4, 0.2, -2.6)], ['두껍고 긴 끈', V(-2.4, 0.2, -0.9)], ['얇고 짧은 끈', V(-4.0, 0.2, 0.8)]].forEach(([s, v], i) => labelAt(v, s, win(t, L0, T - 0.4), { dy: -48, size: 36, bg: i < 2 ? ACC : '#2e7d4f' }));
     labelAt(V(4.6, BOX_H + 0.6, 1.2), '구슬 블록을 담을 상자', win(t, L0, T - 0.4), { dy: -40, size: 38 });
-    title('준비물은 두껍고 긴 끈 2개', win(t, 0.3, H1)); title('얇고 짧은 끈 1개, 모두 3개의 끈이 있어요', win(t, H1, H2)); title('구슬 블록을 담을 상자가 있어요', win(t, H2, T - 0.4));
+    // 경고(2026-12-11 사용자 요청): 끈 끝 매듭은 활동을 위해 묶어 둔 것 → 절대 풀지 않기
+    const wa = win(t, W0, T - 0.4); if (wa > 0) S.forEach((m, i) => { const [x, y] = proj(m.userData.pts[0]); const k = clamp((t - W0 - 0.3 - i * 0.35) / 0.3); if (k <= 0) return;
+      const r = 44 + 6 * Math.sin((t - W0) * 6); g.save(); g.globalAlpha = wa * k; g.lineWidth = 9; g.strokeStyle = '#e53935'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); g.restore(); });
+    title('준비물은 두껍고 긴 끈 2개', win(t, 0.3, H1)); title('얇고 짧은 끈 1개, 모두 3개의 끈이 있어요', win(t, H1, H2)); title('구슬 블록을 담을 상자가 있어요', win(t, H2, W0));
+    pill('⚠ 끈 끝의 매듭은 활동을 위해 묶어 둔 거예요', W / 2, 86, win(t, W0, W1), { bg: '#e53935' }); pill('⚠ 매듭은 절대 풀지 마세요!', W / 2, 86, win(t, W1, T - 0.4), { bg: '#e53935', size: 66 });
     fin(t, T); } }; }
 // 3 활동: 블록을 상자에 쏟기 → 두껍고 긴 끈 준비 → 선생님 말씀 듣고 규칙에 맞는 블록을 찾아 끼우기
 function s133() { setCam(V(0, 14, 7.6), V(0, 0, 0.6));
