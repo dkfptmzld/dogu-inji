@@ -636,8 +636,8 @@ function renderSlide() {
       media.querySelector(".no-clip").style.display = "flex";
     };
     v.src = clipUrl(step.clip);
-    {    // 모든 영상 한 번만 재생: 끝의 흐려지는 부분 직전(마지막 화면)에서 멈춤. once 단계는 흐려짐이 길어 1.6초 전
-      v.loop = false; const cut = (step.once || step.clip.endsWith("02-1/3.mp4")) ? 1.6 : 0.6;
+    {    // 모든 영상 한 번만 재생: 끝의 흐려지는 부분 직전(마지막 화면)에서 멈춤. once 단계는 흐려짐이 길어 1.0초 전(영상 1.6배 빠르게 바꾼 뒤 1.6→1.0)
+      v.loop = false; const cut = (step.once || step.clip.endsWith("02-1/3.mp4")) ? 1.0 : 0.6;
       v.ontimeupdate = () => { if (v.duration && v.currentTime >= v.duration - cut) { v.pause(); v.ontimeupdate = null; } };
     }
     if (step.sound) {   // 효과음 영상: 소리 켜고 재생, 브라우저가 막으면 무음으로라도 재생
