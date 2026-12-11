@@ -335,9 +335,9 @@ function s116() { RCAM(); const designs = [['하트', heartCurve()], ['사람', 
   const sets = designs.map(([, cs]) => cs.flatMap((c, ci) => { const closed = c.closed, n = c.toEnd ? Math.floor(c.getLength() / LINK_SP + 0.05) + 1 : Math.max(3, Math.round(c.getLength() / LINK_SP)); return chainPoses(c, n, closed).map((p, i) => ({ p, m: makeLink(i + ci * 2) })); }));
   const DD = 9.0, S0 = 1.6, T = S0 + 3 * DD + 1.5;
   sets.forEach((L, d) => { ev(S0 + d * DD, 'pop', d); ev(S0 + d * DD + 4.6, 'ding'); });
-  return { T, frame(t) { sets.forEach((L, d) => { const t0 = S0 + d * DD, per = 3.6 / L.length; L.forEach(({ m, p }, i) => { const q = ez(t, t0 + i * per, 0.25); setLink(m, p); m.position.y += 1.5 * (1 - q); m.visible = t > t0 + i * per && t < t0 + DD - 0.3; }); });
+  return { T, frame(t) { sets.forEach((L, d) => { const t0 = S0 + d * DD, per = 3.6 / L.length; L.forEach(({ m, p }, i) => { const q = ez(t, t0 + i * per, 0.25); setLink(m, p); m.position.y += 1.5 * (1 - q); m.visible = t > t0 + i * per && (d === 2 || t < t0 + DD - 0.3); }); });   // 마지막(자동차)은 끝까지 남김(2026-12-11: 영상이 끝에서 멈추므로)
     render3D(); const d = Math.min(2, Math.max(0, Math.floor((t - S0) / DD)));
-    title(`도안을 보고 ${designs[d][0]} 모양을 만들어요`, win(t, S0 + d * DD - (d ? 0 : 1.2), S0 + (d + 1) * DD - 0.2)); badge('손으로 모양을 내며 이어요', win(t, 0.6, T - 0.4)); fin(t, T); } }; }
+    title(`도안을 보고 ${designs[d][0]} 모양을 만들어요`, win(t, S0 + d * DD - (d ? 0 : 1.2), d === 2 ? T - 0.4 : S0 + (d + 1) * DD - 0.2)); badge('손으로 모양을 내며 이어요', win(t, 0.6, T - 0.4)); fin(t, T); } }; }
 // 7 정리 50개
 function s117() { RCAM(); let sd = 21; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
   const ls = [...Array(50)].map((_, i) => { const m = makeLink(i); m.position.set(-1.2 + (rnd() - 0.5) * 6, 0.09 + rnd() * 0.06, (rnd() - 0.5) * 4.6); m.rotation.set(0, rnd() * 6, (rnd() - 0.5) * 0.3); m.userData.home = m.position.clone(); return m; });
