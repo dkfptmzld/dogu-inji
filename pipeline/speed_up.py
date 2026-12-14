@@ -11,7 +11,7 @@ K = 1.6
 ROOT = Path(__file__).resolve().parent.parent
 VID = ROOT / 'deliverable' / 'videos'
 BAK = ROOT / 'originals' / '원래속도'
-SKIP = {'11-2'}
+SKIP = {'11-2', '12-1', '12-2'}   # 렌더할 때 SPEED로 이미 빠르게 만든 폴더
 
 def has_audio(p):
     out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', str(p)],
