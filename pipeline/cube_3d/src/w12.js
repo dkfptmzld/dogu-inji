@@ -482,9 +482,51 @@ function drawSnake(x) { SN_SLOTS.forEach(o => circ(x, o.u, o.v, CR, null));
   x.fillStyle = '#222'; x.beginPath(); x.arc(-0.15, -0.12, 0.045, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#d33'; x.beginPath(); x.moveTo(-0.38, 0.12); x.lineTo(-0.55, 0.22); x.stroke(); x.restore();
   x.save(); x.translate(3.35, 1.75); x.strokeStyle = '#d98b3a'; x.lineWidth = 0.13; x.lineCap = 'round'; x.beginPath(); x.moveTo(-0.3, 0); x.quadraticCurveTo(0.1, 0.2, 0.25, -0.35); x.stroke(); x.restore(); }
 // 집게
+const TONG_ROLL = -1.0; // 집게를 옆으로 세워 쥠(엄지는 위 다리, 검지·중지는 아래 다리)
 function makeTongs() { const grp = new THREE.Group(), m = mat('#f2f2f2', 0.3);
   [-1, 1].forEach(s => { const a = new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.05, 1.7, 2, 0.02), m); a.position.set(s * 0.09, 0, 0.85); a.rotation.y = -s * 0.06; a.castShadow = true; grp.add(a); });
-  const j = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.07, 0.18, 2, 0.03), m); j.position.set(0, 0, 1.7); grp.add(j); scene.add(grp); return grp; }
+  const j = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.07, 0.18, 2, 0.03), m); j.position.set(0, 0, 1.7); grp.add(j); grp.add(makeGripHand()); const outer = new THREE.Group(); grp.rotation.z = TONG_ROLL; outer.add(grp); scene.add(outer); return outer; }
+// 집게를 쥔 손(오른손). 손가락 마디·손바닥 살·손톱이 있는 사람 손. 집게 묶음 안에 넣어 같이 움직임
+// 손 자체 좌표: 손목 = 원점, 손가락은 -z, 손등은 +y, 엄지는 -x 쪽
+const SKIN = '#ebb795';
+function makeGripHand() { const hand = new THREE.Group(), sk = mat(SKIN, 0.62), nail = mat('#f4d3c6', 0.35);
+  const add = (m) => { m.castShadow = true; hand.add(m); return m; };
+  const ball = (p, r, sc = [1, 1, 1]) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), sk)); m.position.copy(p); m.scale.set(...sc); return m; };
+  const bone = (a, b, ra, rb) => { const d = b.clone().sub(a), L = d.length(); const m = add(new THREE.Mesh(new THREE.CylinderGeometry(rb, ra, L, 16, 1, true), sk));
+    m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); return m; };
+  // 손가락 하나: 시작점, 방향 기준(앞=dir, 손등=up), 마디 길이, 굽힘 각(도), 굵기 → 끝점 반환
+  const finger = (base, dir, up, lens, flex, r, isThumb) => { let p = base.clone(), d = dir.clone().normalize(), u = up.clone().normalize(); const side = d.clone().cross(u).normalize();
+    let rr = r; ball(p, rr * 1.12, [1, 0.85, 1]);
+    lens.forEach((L, i) => { const q = new THREE.Quaternion().setFromAxisAngle(side, -flex[i] * Math.PI / 180); d.applyQuaternion(q); u.applyQuaternion(q);
+      const e = p.clone().addScaledVector(d, L), re = rr * (i === lens.length - 1 ? 0.86 : 0.9); bone(p, e, rr, re);
+      if (i < lens.length - 1) ball(e, re * 1.07, [1, 0.88, 1]); else { ball(e, re, [1, 0.8, 1.1]);
+        const n = add(new THREE.Mesh(new THREE.SphereGeometry(re * 0.78, 14, 10), nail)); n.position.copy(e).addScaledVector(u, re * 0.58).addScaledVector(d, -L * 0.28); n.scale.set(1, 0.32, 1.25);
+        n.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, u, d.clone().negate())); }
+      p = e; rr = re; });
+    return { tip: p, pad: p.clone().addScaledVector(u, -rr * 0.7) }; };
+  // 손바닥·손등 살 (겹친 타원으로 둥글게)
+  ball(V(0.0, 0.0, -0.5), 0.5, [0.86, 0.36, 1.0]);
+  ball(V(0.02, 0.01, -0.86), 0.44, [0.95, 0.36, 0.32]);
+  ball(V(-0.22, -0.06, -0.38), 0.3, [0.62, 0.5, 1.0]);   // 엄지 두덩
+  ball(V(0.3, -0.03, -0.45), 0.22, [0.6, 0.55, 1.4]);    // 새끼 쪽 두덩
+  ball(V(0.0, 0.0, 0.0), 0.3, [1.0, 0.62, 0.9]);         // 손목 이음
+  bone(V(0, 0, 0.0), V(0, 0, 0.55), 0.27, 0.26).scale.set(1, 1, 0.68);
+  // 네 손가락 (검지는 뻗어 집게를 누르고, 가운데는 받치고, 약지·새끼는 말아 쥠)
+  const up = V(0, 1, 0), fw = V(0, 0, -1);
+  const idx = finger(V(-0.27, 0.02, -0.98), V(-0.1, -0.05, -1), up, [0.42, 0.25, 0.2], [46, 48, 20], 0.088);
+  finger(V(-0.09, 0.04, -1.02), V(-0.02, -0.05, -1), up, [0.46, 0.29, 0.21], [58, 74, 40], 0.09);
+  finger(V(0.1, 0.03, -0.98), V(0.05, -0.05, -1), up, [0.43, 0.27, 0.2], [76, 88, 48], 0.084);
+  finger(V(0.27, 0.0, -0.88), V(0.12, -0.05, -1), up, [0.34, 0.21, 0.18], [82, 90, 50], 0.072);
+  // 엄지: 손바닥 아래쪽에서 앞으로 뻗어 검지 끝과 마주 봄
+  const th = finger(V(-0.34, -0.12, -0.32), V(-0.4, -0.9, -1), V(-0.6, 0.75, 0.0), [0.42, 0.3, 0.24], [-14, 4, 4], 0.1);
+  // 소매
+  const sl = add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 4.0, 24), mat('#8ec5e8', 0.8))); sl.rotation.x = Math.PI / 2; sl.position.set(0, 0, 2.4); sl.scale.set(1.0, 1, 0.82);
+  // 손 방향 고정: 손가락은 집게 끝(-z) 쪽으로 비스듬히 아래, 손등은 위. 검지·엄지 사이 가운데를 집게 쥐는 자리에 맞춤
+  const f = V(0, -0.5, -1).normalize(), sd = V(1, 0, 0), u2 = sd.clone().cross(f).negate().normalize();
+  const bq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(sd, u2, f.clone().negate()));
+  const g = new THREE.Group(); g.add(hand); hand.quaternion.copy(bq);
+  const mid = th.pad.clone().add(idx.pad).multiplyScalar(0.5).applyQuaternion(bq); hand.position.copy(V(0, 0.03, 0.95)).sub(mid);
+  return g; }
 // 앞접시(갈색 종이 접시)
 const makePlate = (x, z) => makeTray(x, z, 2.6, 1.9, 0.38, '#c9a273', '#d8b88e');
 const plateSpot = (pl, k) => V(pl.position.x - 0.85 + (k % 4) * 0.56 + (Math.floor(k / 4) % 2) * 0.2, 0.32 + Math.floor(k / 16) * 0.32, pl.position.z - 0.6 + (Math.floor(k / 4) % 4) * 0.42);
