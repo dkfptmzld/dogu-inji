@@ -298,8 +298,8 @@ function makeTray(x, z, w, d, h, col, inner) { const grp = new THREE.Group(), th
 const CH_C = { red: '#e0262b', blue: '#3a3fb0', orange: '#ff9a1a' };
 const CH_NAME = { red: '빨간색', blue: '파란색', orange: '주황색' };
 const CH_M = Object.fromEntries(Object.entries(CH_C).map(([k, c]) => [k, mat(c, 0.35)]));
-// 의자 하나(원점 = 바닥 가운데). 다리 0~0.55, 앉는 판 0.55~0.63, 등받이는 뒤쪽(-z) 0.63~1.35
-const LEG = 0.55, SEAT = 0.08, BACK = 0.72, CW = 0.86;
+// 의자 하나(원점 = 바닥 가운데). 다리 0~0.55, 앉는 판 0.55~0.63, 등받이는 뒤쪽(-z) 0.63~1.25
+const LEG = 0.55, SEAT = 0.08, BACK = 0.62, CW = 0.86;
 const CHAIR_GEOS = (() => { const L = [];
   const box = (w, h, d, x, y, z) => { const g2 = new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.3); g2.translate(x, y, z); L.push(g2); };
   const e = CW / 2 - 0.05; [[-e, -e], [e, -e], [-e, e], [e, e]].forEach(([x, z]) => box(0.08, LEG, 0.08, x, LEG / 2, z));
@@ -310,10 +310,11 @@ const CHAIR_GEOS = (() => { const L = [];
   return L; })();
 function makeChair(col) { const grp = new THREE.Group(); CHAIR_GEOS.forEach(g2 => { const m = new THREE.Mesh(g2, CH_M[col]); m.castShadow = m.receiveShadow = true; grp.add(m); });
   grp.userData.col = col; scene.add(grp); return grp; }
-// 탑의 k번째 층 자세: 짝수 층 = 바로, 홀수 층 = 거꾸로 뒤집어(앉는 판끼리 맞물림). 두 층마다 높이 1.98
-const TOP = LEG + SEAT + BACK;                 // 1.35
-function towerPose(k, yaw = 0) { const pair = Math.floor(k / 2), base = pair * (TOP + LEG + SEAT);
-  if (k % 2 === 0) return { pos: V(0, base, 0), flip: false, yaw }; return { pos: V(0, base + TOP + LEG + SEAT, 0), flip: true, yaw }; }
+// 탑의 k번째 층 자세(2026-12-28 대리님 수정 요청): 홀수 층은 뒤집어서 앉는 판(엉덩이 닿는 부분)끼리 포개고 등받이가 앞으로 내려온다.
+// 그다음 짝수 층은 뒤집힌 의자의 다리 위에 가볍게 올라앉는다. 두 층마다 높이 0.71, 다리끼리 안 겹치게 앞으로 조금씩 비켜 놓음.
+const TOP = LEG + SEAT + BACK, STEP = LEG + 2 * SEAT;                 // 1.25, 0.71
+function towerPose(k, yaw = 0) { const pair = Math.floor(k / 2), base = pair * STEP, z = pair * 0.2;
+  if (k % 2 === 0) return { pos: V(0, base, z), flip: false, yaw }; return { pos: V(0, base + STEP + LEG, z + 0.1), flip: true, yaw }; }
 function poseChair(c, pose, at = V(0, 0, 0)) { c.position.copy(pose.pos).add(at); c.rotation.set(pose.flip ? Math.PI : 0, pose.yaw || 0, 0, 'YXZ'); }
 // 의자를 from 자세에서 to 자세로 옮김(뒤집힐 때는 공중에서 돌아감)
 function moveChair(c, fromPos, toPose, at, p, h = 2.2) { const q = ease(p); const dest = toPose.pos.clone().add(at);
@@ -324,7 +325,7 @@ const rowX = (i, n = 8, sp = 1.0) => (i - (n - 1) / 2) * sp;
 function chairBin(x, z) { return makeTray(x, z, 3.6, 2.6, 1.3, '#f2f2f2', '#e2e2e2'); }
 
 // 1 소개: 빨강 줄 → 파랑 뒤집어 → 주황 반듯하게, 의자 탑 8개(완성 모습)
-function s151() { setCam(V(0, 7.6, 11.5), V(0, 1.6, 0));
+function s151() { setCam(V(3.4, 4.6, 8.2), V(0.1, 0.85, 0));
   const cols = ['red', 'blue', 'orange']; const ch = []; cols.forEach((c, k) => { for (let i = 0; i < 8; i++) ch.push({ c: makeChair(c), k, i }); });
   const S0 = 1.0, SD = 0.09, T = 13; ch.forEach((o, j) => ev(S0 + j * SD + 0.3, 'tok', j % 8)); ev(S0 + 24 * SD + 0.6, 'ding');
   return { T, frame(t) { ch.forEach((o, j) => { const p = ez(t, S0 + j * SD, 0.45), pose = towerPose(o.k); const at = V(rowX(o.i), 0, 0);
@@ -345,7 +346,7 @@ function s152() { setCam(V(-0.6, 10.8, 12.6), V(-0.6, 0.4, 0.4));
     counter('총 24개', win(t, H1, T - 0.4), W - 230, 220);
     title('준비물은 빨간색 의자 8개, 파란색 의자 8개, 주황색 의자 8개', win(t, 0.3, H1)); title('총 24개 의자와 의자를 담을 상자예요', win(t, H1, T - 0.4)); fin(t, T); } }; }
 // 3 깔고 쌓기: 빨강 8개 촘촘히 한 줄 → 파랑을 거꾸로 뒤집어 위에 8개 → 주황 8개 반듯하게 제일 위에
-function s153() { setCam(V(0, 7.4, 11.8), V(0, 1.5, 0));
+function s153() { setCam(V(3.4, 4.8, 8.4), V(0.1, 0.9, 0.2));
   const cols = ['red', 'blue', 'orange'], ch = cols.map((c, k) => [...Array(8)].map((_, i) => makeChair(c)));
   const home = (k, i) => V(-6.5 + (i % 4) * 0.2 + k * 0.1, 0, 3.6 - k * 0.5);
   const R0 = 1.0, RD = 0.55, B0 = R0 + 8 * RD + 2.6, O0 = B0 + 8 * RD + 2.8, T = O0 + 8 * RD + 4.0;
@@ -353,25 +354,25 @@ function s153() { setCam(V(0, 7.4, 11.8), V(0, 1.5, 0));
   return { T, frame(t) { [R0, B0, O0].forEach((a, k) => ch[k].forEach((c, i) => { const p = ez(t, a + i * RD, 0.5), pose = towerPose(k), at = V(rowX(i), 0, 0);
       if (p <= 0) { c.visible = false; return; } c.visible = true; moveChair(c, home(k, i).add(V(0, 0.6, 0)), pose, at, p, 2.4); }));
     render3D();
-    const fl = win(t, B0, B0 + 8 * RD + 0.6); if (fl > 0) { const i = clamp(Math.floor((t - B0) / RD), 0, 7); labelAt(V(rowX(i), TOP + 1.6, 0), '거꾸로 뒤집어', fl, { size: 38, bg: CH_C.blue }); }
-    title('먼저 빨간색 의자 8개를 촘촘히 붙여 길게 쭉 놓아요', win(t, 0.3, B0)); title('파란색 의자를 거꾸로 뒤집어 빨간색 의자 위에 8개 쌓아요', win(t, B0, O0));
-    title('주황색 의자 8개를 반듯한 모양으로 맞춰 제일 위에 가지런히 올려요', win(t, O0, T - 0.4)); fin(t, T); } }; }
+    const fl = win(t, B0, B0 + 8 * RD + 0.6); if (fl > 0) { const i = clamp(Math.floor((t - B0) / RD), 0, 7); labelAt(V(rowX(i), 2.5, 0), '거꾸로 뒤집어', fl, { size: 38, bg: CH_C.blue }); }
+    title('먼저 빨간색 의자 8개를 촘촘히 붙여 길게 쭉 놓아요', win(t, 0.3, B0)); title('파란색 의자를 거꾸로 뒤집어 엉덩이 닿는 부분끼리 포개어 올려요', win(t, B0, O0));
+    title('주황색 의자는 파란색 의자 위에 반듯하게, 가볍게 톡 올려놓아요', win(t, O0, T - 0.4)); fin(t, T); } }; }
 // 4 3단 쌓기: 주황 펼쳐 놓기 → 파랑 뒤집어 포개기(가장 중요) → 빨강 위에 → 3단 완성 → 똑같이 8세트
 function s154() { setCam(V(0, 6.0, 9.0), V(0, 1.8, 0));
   const ORD = ['orange', 'blue', 'red'], sets = [...Array(8)].map(() => ORD.map(c => makeChair(c)));
   const O0 = 3.6, B0 = 7.0, P0 = 10.6, R0 = 14.6, D0 = 18.0, M0 = 21.0, MD = 0.32, E0 = M0 + 21 * MD + 1.8, T = E0 + 5.5;
   ev(O0 + 0.5, 'tok'); ev(B0 + 0.5, 'whoosh'); ev(B0 + 0.9, 'tok'); ev(P0, 'pop'); ev(R0 + 0.5, 'tok'); ev(D0, 'ding'); for (let j = 0; j < 21; j++) ev(M0 + j * MD + 0.4, 'tok', j % 8); ev(E0, 'ding');
-  const cam0 = { p: V(1.6, 4.6, 6.6), l: V(-0.5, 1.9, 0) }, cam1 = { p: V(0, 8.0, 13.5), l: V(0, 1.6, 0) };
+  const cam0 = { p: V(2.0, 3.6, 4.9), l: V(-0.5, 1.25, 0.1) }, cam1 = { p: V(3.4, 4.8, 8.4), l: V(0.1, 0.9, 0) };
   return { T, frame(t) { const cz = ez(t, M0 - 1.2, 1.4); setCam(cam0.p.clone().lerp(cam1.p, cz), cam0.l.clone().lerp(cam1.l, cz));
     sets.forEach((s, i) => s.forEach((c, k) => { const at = V(rowX(i), 0, 0), pose = towerPose(k);
       const a = i === 3 ? [O0, B0, R0][k] : M0 + ((i > 3 ? i - 1 : i) * 3 + k) * MD; const p = ez(t, a, 0.6);
       if (p <= 0) { c.visible = false; return; } c.visible = true; moveChair(c, at.clone().add(V(k === 1 ? 2.2 : -2.2, 0.6, 3.0)), pose, at, p, 2.0); }));
     render3D();
-    const c3 = V(rowX(3), 0, 0); labelAt(c3.clone().add(V(0, TOP + 1.7, 0)), '거꾸로 뒤집어서', win(t, B0, R0), { size: 40, bg: CH_C.blue });
-    if (t > D0 && t < M0) labelAt(c3.clone().add(V(0, 2 * (TOP + LEG + SEAT) + 1.8, 0)), '3단 의자 완성!', win(t, D0, M0), { size: 44, bg: ACC });
+    const c3 = V(rowX(3), 0, 0); labelAt(c3.clone().add(V(0, 2.45, 0)), '거꾸로 뒤집어서', win(t, B0, R0), { size: 40, bg: CH_C.blue });
+    if (t > D0 && t < M0) labelAt(c3.clone().add(V(0, 2.5, 0)), '3단 의자 완성!', win(t, D0, M0), { size: 44, bg: ACC });
     title('선생님이 말씀하시는 색깔의 의자를 규칙과 순서에 맞춰 차곡차곡 쌓아요', win(t, 0.3, O0), 0.3); title('먼저 주황색 의자 하나를 앞에 펼쳐 놓고', win(t, O0, B0));
-    title('파란색 의자를 뒤집어서 주황색 의자에 포개어요', win(t, B0, P0)); warn('⚠ 파란색 의자는 반드시 뒤집어서 놓아요!', win(t, P0, R0));
-    title('마지막은 빨간색 의자를 파란색 의자 위에 쌓아 올려요', win(t, R0, D0)); title('이렇게 3단 의자가 완성돼요', win(t, D0, M0));
+    title('파란색 의자를 뒤집어서 엉덩이 닿는 부분끼리 포개어요', win(t, B0, P0)); warn('⚠ 파란색 의자는 반드시 뒤집어서 놓아요!', win(t, P0, R0));
+    title('마지막은 빨간색 의자를 파란색 의자 위에 가볍게 톡 올려놓아요', win(t, R0, D0)); title('이렇게 3단 의자가 완성돼요', win(t, D0, M0));
     title('이 모양을 보고 가지고 있는 의자를 전부 바닥에 놓고 똑같이 만들어요', win(t, M0, E0)); title('색깔 3개가 한 세트씩, 총 8개의 세트가 완성돼요', win(t, E0, T - 0.4));
     if (t > E0) counter('8세트', win(t, E0, T - 0.4), W - 200, 220); fin(t, T); } }; }
 // 5 4단 쌓기: 파랑 → 빨강 뒤집어 → 주황 반듯하게 → 파랑 뒤집어 → 4개 세트
@@ -379,32 +380,39 @@ function s155() { const ORD = ['blue', 'red', 'orange', 'blue'], sets = [...Arra
   const X = i => (i - 1.5) * 1.9;
   const A = [3.0, 6.0, 9.6, 13.2], D0 = 16.6, M0 = 19.4, MD = 0.34, E0 = M0 + 12 * MD + 1.8, T = E0 + 5.0;
   A.forEach((a, k) => { ev(a + 0.55, 'tok'); if (k % 2) ev(a + 0.2, 'whoosh'); }); ev(D0, 'ding'); for (let j = 0; j < 12; j++) ev(M0 + j * MD + 0.45, 'tok', j % 8); ev(E0, 'ding');
-  const cam0 = { p: V(1.0, 5.4, 7.6), l: V(-0.95, 2.4, 0) }, cam1 = { p: V(0, 7.6, 12.5), l: V(0, 2.2, 0) };
+  const cam0 = { p: V(2.0, 3.8, 5.2), l: V(-0.95, 1.35, 0.1) }, cam1 = { p: V(3.8, 5.0, 8.2), l: V(0.1, 1.1, 0) };
   return { T, frame(t) { const cz = ez(t, M0 - 1.2, 1.4); setCam(cam0.p.clone().lerp(cam1.p, cz), cam0.l.clone().lerp(cam1.l, cz));
     sets.forEach((s, i) => s.forEach((c, k) => { const at = V(X(i), 0, 0), pose = towerPose(k);
       const a = i === 1 ? A[k] : M0 + ((i > 1 ? i - 1 : i) * 4 + k) * MD; const p = ez(t, a, 0.6);
       if (p <= 0) { c.visible = false; return; } c.visible = true; moveChair(c, at.clone().add(V(k % 2 ? 2.0 : -2.0, 0.6, 3.0)), pose, at, p, 2.2); }));
     render3D();
-    const c1 = V(X(1), 0, 0); [[1, A[1], A[2]], [3, A[3], D0]].forEach(([k, a, b]) => labelAt(c1.clone().add(V(0, towerPose(k).pos.y + 0.6, 0)), '거꾸로 뒤집어', win(t, a, b), { size: 38, bg: CH_C[ORD[k]] }));
-    if (t > D0 && t < M0) labelAt(c1.clone().add(V(0, 4.6, 0)), '4단 의자 탑', win(t, D0, M0), { size: 44, bg: ACC });
+    const c1 = V(X(1), 0, 0); [[1, A[1], A[2]], [3, A[3], D0]].forEach(([k, a, b]) => labelAt(c1.clone().add(V(0, towerPose(k).pos.y + 0.75, 0)), '거꾸로 뒤집어', win(t, a, b), { size: 38, bg: CH_C[ORD[k]] }));
+    if (t > D0 && t < M0) labelAt(c1.clone().add(V(0, 2.75, 0)), '4단 의자 탑', win(t, D0, M0), { size: 44, bg: ACC });
     title('다음은 4단 쌓기예요', win(t, 0.3, A[0])); title('맨 처음 파랑, 그 위에 빨강을 뒤집어 놓고', win(t, A[0], A[2]));
-    title('그 위에 주황색 의자를 다시 반듯하게', win(t, A[2], A[3])); title('마지막은 다시 파란색 의자를 뒤집어서 4개의 의자 탑을 만들어요', win(t, A[3], M0));
+    title('그 위에 주황색 의자를 다시 반듯하게 톡 올려놓고', win(t, A[2], A[3])); title('마지막은 다시 파란색 의자를 뒤집어서 4개의 의자 탑을 만들어요', win(t, A[3], M0));
     title('다 만들고 나면 한 세트씩, 총 4개의 세트가 완성돼요', win(t, M0, T - 0.4)); if (t > E0) counter('4세트', win(t, E0, T - 0.4), W - 200, 220); fin(t, T); } }; }
-// 6 높이 쌓기: 순서·규칙 상관없이 전부 높이 → 멋있고 높은 의자 탑 (옆 사람과 협동)
-function s156() { SEED = 7; const pool = []; ['red', 'blue', 'orange'].forEach(c => { for (let i = 0; i < 8; i++) pool.push(c); });
-  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const ch = pool.map(c => makeChair(c)), towers = [V(-2.4, 0, 0), V(0, 0, 0), V(2.4, 0, 0)];
-  const home = j => V(-6.6 + (j % 12) * 1.15, 0, 3.2 + Math.floor(j / 12) * 1.1);
-  const yaw = ch.map(() => (rnd() - 0.5) * 0.5);
-  const S0 = 2.5, SD = 0.62, T = S0 + 24 * SD + 6.5; ch.forEach((_, j) => ev(S0 + j * SD + 0.5, 'tok', j % 10)); ev(S0 + 24 * SD + 0.6, 'ding');
-  return { T, frame(t) { const h = clamp((t - S0) / (24 * SD)); setCam(V(0, 6.5 + 3.5 * h, 13 + 4 * h), V(0, 1.6 + 2.6 * h, 0));
-    ch.forEach((c, j) => { const tw = j % 3, k = Math.floor(j / 3), pose = towerPose(k, yaw[j]), p = ez(t, S0 + j * SD, 0.55);
-      if (p <= 0) { c.position.copy(home(j)); c.rotation.set(0, yaw[j] * 2, 0); c.visible = true; return; }
+// 6 높이 쌓기: 왼쪽 = 줄 맞춘 높은 탑, 오른쪽 = 뒤죽박죽 높이 쌓기(2026-12-28 대리님 요청: 어르신들이 보고 고르시게 그림 하나 더)
+// PILE = 의자 24개를 하나씩 떨어뜨려 실제로 쌓이는 모양을 물리 계산(rapier)으로 구한 자세 [x,y,z,qx,qy,qz,qw]
+const PILE = [[-0.988,0,-0.52,0,0.998,0,-0.055],[-0.032,0.019,-0.557,-0.023,-0.085,-0.002,0.996],[1.027,0,-0.519,0,0.747,0,0.665],[-0.968,0,0.478,0,0.747,0,-0.665],[0.036,0.001,0.494,0,0.723,0.001,-0.691],[1.065,0.148,0.461,0.134,0.657,0.12,-0.732],[-0.774,1.337,-0.387,-0.784,-0.588,0.199,-0.014],[1.01,1.272,-0.358,0.217,0.685,0.695,0.038],[-0.433,1.89,0.296,-0.798,-0.001,0.603,0],[-1.636,0.996,0.768,0.15,0.677,-0.582,0.425],[0.041,1.322,-0.083,-0.073,0.783,0.458,-0.414],[0.015,1.559,0.102,-0.359,0.572,-0.193,0.712],[-0.009,1.851,0.169,0.303,0.712,0.382,-0.505],[-0.222,2.282,-0.262,-0.235,0.312,-0.475,-0.789],[-0.14,0.76,2.361,-0.124,-0.335,0.933,-0.045],[0.404,2.621,-0.491,0.785,-0.41,0.144,-0.442],[0.911,2.935,-0.31,-0.798,0.441,-0.294,-0.285],[-0.331,3.454,-0.855,-0.928,-0.024,0.019,-0.372],[0.461,1.095,1.203,0.533,0.084,0.648,0.538],[-0.236,3.024,-0.039,0.176,0.657,0.123,0.722],[-0.111,4.208,-1.012,-0.848,0.092,0.307,-0.422],[0.309,3.183,-1.472,-0.498,0.196,0.757,0.374],[-1.223,0.43,-1.976,0.158,-0.158,-0.689,0.689],[-0.055,4.207,-0.199,-0.099,0.583,-0.166,0.789]];
+function s156() { SEED = 7; const mix = () => { const p = []; ['red', 'blue', 'orange'].forEach(c => { for (let i = 0; i < 8; i++) p.push(c); });
+    for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p; };
+  const ch = mix().map(c => makeChair(c)), towers = [V(-5.4, 0, -0.3), V(-3.6, 0, -0.3), V(-1.8, 0, -0.3)], pc = mix().map(c => makeChair(c)), PX0 = V(2.9, 0, 0);
+  const home = j => V(-7.2 + (j % 12) * 0.98, 0, 2.6 + Math.floor(j / 12) * 1.0);
+  const yaw = ch.map(() => (rnd() - 0.5) * 0.12);
+  const S0 = 2.5, SD = 0.42, M0 = S0 + 24 * SD + 1.2, MD = 0.36, T = M0 + 24 * MD + 6.0;
+  ch.forEach((_, j) => ev(S0 + j * SD + 0.4, 'tok', j % 10)); pc.forEach((_, j) => ev(M0 + j * MD + 0.4, 'tok', j % 10)); ev(M0 - 0.7, 'pop'); ev(M0 + 24 * MD + 0.6, 'ding');
+  table.scale.set(4, 4, 1); table.material.map.wrapS = table.material.map.wrapT = THREE.RepeatWrapping; table.material.map.repeat.multiplyScalar(4); table.material.map.needsUpdate = true;   // 카메라가 낮아 탁자 끝이 보이지 않게
+  const cam0 = { p: V(-1.8, 7.0, 12.2), l: V(-1.8, 1.4, 0.6) }, cam1 = { p: V(-0.8, 8.4, 12.6), l: V(-0.8, 2.3, 0) };
+  return { T, frame(t) { const cz = ez(t, M0 - 1.4, 1.6); setCam(cam0.p.clone().lerp(cam1.p, cz), cam0.l.clone().lerp(cam1.l, cz));
+    ch.forEach((c, j) => { const tw = j % 3, k = Math.floor(j / 3), pose = towerPose(k, yaw[j]), p = ez(t, S0 + j * SD, 0.5);
+      if (p <= 0) { c.position.copy(home(j)); c.rotation.set(0, yaw[j] * 6, 0); return; }
       moveChair(c, home(j), pose, towers[tw], p, 2.5); });
+    pc.forEach((c, j) => { const a = M0 + j * MD, q = easeOut(clamp((t - a) / 0.45)), P = PILE[j]; c.visible = t > a; if (!c.visible) return;
+      c.position.set(P[0], P[1], P[2]).add(PX0); c.position.y += (1 - q) * 2.6; c.quaternion.set(P[3], P[4], P[5], P[6]); });
     render3D();
-    title('순서와 규칙에 맞게 깔아 보고 쌓아 보는 연습을 했다면', win(t, 0.3, S0 + 1.5)); title('이제는 순서와 규칙 상관없이 가지고 있는 의자를 전부 높이 쌓아', win(t, S0 + 1.5, S0 + 6.5));
-    title('멋있고 높은 의자 탑을 만들어 보아요', win(t, S0 + 6.5, S0 + 10.5)); title('옆에 있는 사람과 함께 협동해서 해도 좋아요', win(t, S0 + 10.5, S0 + 14.5));
-    title('어떻게 의자를 놓아야 할지 생각해 보면서 높이 쌓아 보아요', win(t, S0 + 14.5, T - 0.4)); fin(t, T); } }; }
+    title('순서와 규칙에 맞게 깔아 보고 쌓아 보는 연습을 했다면', win(t, 0.3, S0 + 1.5)); title('이제는 순서와 규칙 상관없이 가지고 있는 의자를 전부 높이 쌓아', win(t, S0 + 1.5, S0 + 6.2));
+    title('멋있고 높은 의자 탑을 만들어 보아요', win(t, S0 + 6.2, M0)); title('어떻게 의자를 놓아야 할지 생각해 보면서 높이 쌓아 보아요', win(t, M0, M0 + 24 * MD + 0.6));
+    title('옆에 있는 사람과 함께 협동해서 해도 좋아요', win(t, M0 + 24 * MD + 0.6, T - 0.4)); fin(t, T); } }; }
 // 7 정리: 색깔별로 8개씩 세며 → 나눠 드린 주머니에 담아요
 function s157() { setCam(V(0, 11.5, 10.5), V(0, 0.4, 0.6)); SEED = 4;
   const cols = ['red', 'blue', 'orange'], ch = cols.map(c => [...Array(8)].map(() => makeChair(c))); const pouch = makePouch(5.4, 1.4), mouth = V(5.4, 2.8, 1.4);
@@ -592,13 +600,15 @@ function s164() { ppCam(); const bfly = makeBoard(x => drawButterfly(x, true)), 
     title('무지개 구름다리의 완성 모습이에요', win(t, E0, T - 0.4)); fin(t, T); } }; }
 // 5 꽃: 색깔이 없는 꽃 그림 → 내가 생각하는 알록달록 예쁜 꽃
 function s165() { ppCam(); const rb = makeBoard(x => drawRainbow(x)), board = makeBoard(x => drawFlower(x)), plate = makePlate(5.8, 0.6), tg = makeTongs();
-  SEED = 31; const cols = ['red', 'red', 'red', 'red', 'red', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'blue', 'blue', 'blue', 'blue', 'blue', 'green', 'green', 'green', 'black', 'black'];
-  const poms = cols.map(c => makePom(c)); const F0 = 5.0, DT = 0.42, E0 = F0 + 20 * DT + 0.6, T = E0 + 4.0;
-  const plan = fillPlan(poms, plate, FL_SLOTS, F0, DT); plan.forEach((o, j) => ev(o.a + 0.35, 'tok', j)); ev(1.0, 'whoosh'); ev(E0, 'ding');
+  // 2026-12-28 대리님 요청: 꽃잎 색깔을 5개씩 똑같이(꽃 4송이 = 20개), 남는 노란 공은 노란 가운데에 쏙 넣어 입체적으로
+  const cols = ['red', 'blue', 'green', 'black'].flatMap(c => [c, c, c, c, c]), F0 = 5.0, DT = 0.42, Y0 = F0 + 20 * DT + 0.8, YD = 0.75, E0 = Y0 + 4 * YD + 0.5, T = E0 + 4.0;
+  const poms = cols.map(c => makePom(c)), yel = [...Array(5)].map(() => makePom('yellow')); yel[4].position.copy(plateSpot(plate, 24));
+  const plan = [...fillPlan(poms, plate, FL_SLOTS, F0, DT), ...FL_C.map(([u, v], j) => ({ m: yel[j], from: plateSpot(plate, 20 + j), to: V(u, 0.29, v + 0.04), a: Y0 + j * YD }))];
+  plan.forEach((o, j) => ev(o.a + 0.35, 'tok', j % 10)); ev(1.0, 'whoosh'); ev(E0, 'ding');
   return { T, frame(t) { const fp = ez(t, 1.0, 1.2); rb.position.set(-12 * fp, 0.06 + Math.sin(fp * Math.PI) * 1.5, 0); rb.rotation.z = fp * 0.8; rb.visible = fp < 0.98;
     runFill(plan, tg, t, DT); render3D();
     title('한 장을 넘겨 세 번째는 색깔이 없는 꽃 그림이에요', win(t, 0.3, F0)); title('가지고 있는 색깔 공으로 내가 생각하는 알록달록 예쁜 꽃을', win(t, F0, F0 + 4.5));
-    title('집게를 사용해 빈칸에 채워 넣어 꽃을 완성해요', win(t, F0 + 4.5, T - 0.4)); fin(t, T); } }; }
+    title('집게를 사용해 빈칸에 채워 넣고', win(t, F0 + 4.5, Y0)); title('남는 색깔 공은 노란 가운데에 쏙 넣어 꽃을 완성해요', win(t, Y0, T - 0.4)); fin(t, T); } }; }
 // 6 뱀: 구불구불한 길 모양의 뱀 그림 → 빈칸에 색깔 공을 채워 완성
 function s166() { ppCam(); const fl = makeBoard(x => drawFlower(x)), board = makeBoard(x => drawSnake(x)), plate = makePlate(5.8, 0.6), tg = makeTongs();
   const cols = [...Array(25)].map((_, i) => COLS5[i % 5]); const poms = cols.map(c => makePom(c)); const F0 = 4.6, DT = 0.36, E0 = F0 + 25 * DT + 0.6, T = E0 + 4.0;
@@ -612,18 +622,20 @@ function s167() { setCam(V(0.9, 12.2, 6.6), V(0.9, 0, 0.6));
   const pouch = recolorPouch(makePouch(6.2, 0.8), '#262626', '#0d0d0d', '#3a3a3a'), mouth = V(6.2, 2.8, 0.8), plate = makePlate(3.0, 3.0);
   const poms = pool25().map(c => makePom(c)); SEED = 5; const mess = poms.map(() => V(1.6 + rnd() * 2.8, 0.27, -2.0 + rnd() * 3.4));
   const row = (j) => V(1.8 + Math.floor(j / 5) * 0.62, 0.27, -1.9 + (j % 5) * 0.58);
-  const B0 = 1.0, C0 = 4.6, CD = 0.34, P0 = C0 + 25 * CD + 1.4, X0 = P0 + 4.0, T = X0 + 5.0;
-  ev(B0 + 0.3, 'whoosh'); poms.forEach((_, j) => ev(C0 + j * CD + 0.3, 'count', (j % 5) + 1)); ev(P0, 'whoosh'); ev(P0 + 2.6, 'ding'); ev(X0, 'pop');
+  const tg = makeTongs(); tg.children[0].children[tg.children[0].children.length - 1].visible = false; const tgAt = V(3.0, 0.1, 2.6);   // 접시 옆에 놓인 집게(손 없이)
+  const B0 = 1.0, G0 = 4.6, C0 = 8.0, CD = 0.34, P0 = C0 + 25 * CD + 1.4, X0 = P0 + 4.0, T = X0 + 5.0;
+  ev(B0 + 0.3, 'whoosh'); ev(G0 + 0.5, 'whoosh'); ev(G0 + 1.9, 'tok'); poms.forEach((_, j) => ev(C0 + j * CD + 0.3, 'count', (j % 5) + 1)); ev(P0, 'whoosh'); ev(P0 + 2.6, 'ding'); ev(X0, 'pop');
   return { T, frame(t) { const bp = ez(t, B0, 1.4); boards.forEach((b, i) => { if (i < 3) return; b.position.set(-3.6 + Math.sin(bp * Math.PI) * 2.5, 0.18 + Math.sin(bp * Math.PI) * 1.2, -0.2); });
     poms.forEach((m, j) => { const p = ez(t, C0 + j * CD, 0.35); m.position.copy(mess[j]).lerp(row(j), p); m.position.y = 0.27 + Math.sin(p * Math.PI) * 0.6;
       const q = ez(t, P0 + j * 0.05, 1.0); if (q > 0) { arcMove(m, row(j), mouth, q, 1.6); m.visible = q < 0.97; } else m.visible = true; });
+    { const q = ez(t, G0 + 0.4, 1.5); arcMove(tg, tgAt, mouth.clone().add(V(0, 0.2, 0)), q, 1.8); tg.rotation.set(-1.2 * q, 0.9 * (1 - q), 0); tg.visible = q < 0.97; }
     plate.position.x = 3.0 + 9 * ez(t, X0 + 0.8, 1.6);
     render3D();
-    labelAt(V(-3.6, 0.3, 2.5), '나비 그림이 맨 위', win(t, B0 + 1.4, C0 + 2), { size: 38, bg: ACC });
+    labelAt(V(-3.6, 0.3, 2.5), '나비 그림이 맨 위', win(t, B0 + 1.4, C0), { size: 38, bg: ACC });
     const j = Math.floor((t - C0) / CD); if (t > C0 && t < P0 + 0.4) { const k = clamp(Math.floor(j / 5), 0, 4), n = clamp(j - k * 5 + 1, 1, 5); counter(`${PP_NAME[COLS5[k]]} ${n} / 5`, win(t, C0, P0 + 0.4), W / 2 + 520, 220); }
     if (t > X0) { const [x, y] = proj(V(3.0, 0.3, 3.0)); g.save(); g.globalAlpha = win(t, X0, X0 + 1.2, 0.2); g.strokeStyle = '#c62828'; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 70, y - 70); g.lineTo(x + 70, y + 70); g.moveTo(x + 70, y - 70); g.lineTo(x - 70, y + 70); g.stroke(); g.restore(); }
     if (t > X0) pill('선생님', W - 170, 600, win(t, X0 + 1.4, T - 0.4), { size: 50, bg: '#1f2a37' });
-    title('활동을 정리할 땐 나비 그림이 제일 첫 번째로 오도록 하고', win(t, 0.3, C0)); title('초록 5개, 검정 5개, 빨강 5개, 파랑 5개, 노랑 5개', win(t, C0, C0 + 25 * CD));
+    title('활동을 정리할 땐 나비 그림이 제일 첫 번째로 오도록 하고', win(t, 0.3, G0)); title('집게를 먼저 주머니에 담고', win(t, G0, C0)); title('초록 5개, 검정 5개, 빨강 5개, 파랑 5개, 노랑 5개', win(t, C0, C0 + 25 * CD));
     title('총 25개의 공이 잘 있는지 개수를 세어', win(t, C0 + 25 * CD, P0)); title('나눠 드린 주머니에 담아 정리해요', win(t, P0, X0)); title('이때 앞접시는 넣지 않고 따로 걷어요', win(t, X0, T - 0.4)); fin(t, T); } }; }
 
 const SCENES = { 151: s151, 152: s152, 153: s153, 154: s154, 155: s155, 156: s156, 157: s157, 161: s161, 162: s162, 163: s163, 164: s164, 165: s165, 166: s166, 167: s167 };
